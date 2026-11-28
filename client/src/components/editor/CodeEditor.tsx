@@ -1,5 +1,6 @@
 import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
 import { useEffect, useRef, useState } from "react";
+import { isDarkTheme } from "../../context/theme-context";
 import { useTheme } from "../../hooks/useTheme";
 import type { Diagnostic } from "../../types/compiler.types";
 import { EDULANG_ID, registerEduLang } from "./edulangLanguage";
@@ -59,7 +60,7 @@ export default function CodeEditor({ value, onChange, diagnostics, onRun }: Prop
     <Editor
       height="100%"
       language={EDULANG_ID}
-      theme={theme === "dark" ? "vs-dark" : "vs"}
+      theme={isDarkTheme(theme) ? "vs-dark" : "vs"}
       value={value}
       onChange={(next) => onChange(next ?? "")}
       beforeMount={handleBeforeMount}

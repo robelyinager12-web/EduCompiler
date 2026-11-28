@@ -13,6 +13,8 @@ import NotFoundPage from "../pages/NotFoundPage";
 import AboutPage from "../pages/public/AboutPage";
 import FeaturesPage from "../pages/public/FeaturesPage";
 import LandingPage from "../pages/public/LandingPage";
+import ResourcesPage from "../pages/public/ResourcesPage";
+import ContactPage from "../pages/public/ContactPage";
 import CompilerWorkspacePage from "../pages/student/CompilerWorkspacePage";
 import DashboardPage from "../pages/student/DashboardPage";
 import ExerciseDetailPage from "../pages/student/ExerciseDetailPage";
@@ -33,6 +35,8 @@ export default function AppRoutes() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/features" element={<FeaturesPage />} />
+        <Route path="/resources" element={<ResourcesPage />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
       </Route>

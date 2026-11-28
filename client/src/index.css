@@ -2,6 +2,27 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+html[data-theme] {
+  --color-white: var(--theme-surface);
+  --color-slate-50: var(--theme-background);
+  --color-indigo-50: color-mix(in srgb, var(--theme-surface) 94%, var(--theme-accent));
+  --color-indigo-100: color-mix(in srgb, var(--theme-surface) 86%, var(--theme-accent));
+  --color-indigo-200: color-mix(in srgb, var(--theme-surface) 70%, var(--theme-accent));
+  --color-indigo-600: var(--theme-accent);
+  --color-indigo-700: color-mix(in srgb, var(--theme-accent) 86%, black);
+  --color-indigo-900: color-mix(in srgb, var(--theme-background) 60%, var(--theme-accent));
+  --color-indigo-950: color-mix(in srgb, var(--theme-background) 82%, var(--theme-accent));
+  --color-violet-500: var(--theme-accent);
+  --color-violet-600: var(--theme-accent);
+  background-color: var(--theme-background);
+  color: var(--theme-text);
+  color-scheme: light;
+}
+
+html.dark[data-theme] {
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   font-family:
@@ -10,4 +31,6 @@ body {
     "Segoe UI",
     Roboto,
     sans-serif;
+  background-color: var(--theme-background, #ffffff);
+  color: var(--theme-text, #0f172a);
 }
