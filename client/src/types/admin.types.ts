@@ -19,6 +19,15 @@ export interface StudentRow {
   _count: { programs: number; runs: number };
 }
 
+export interface ManagedUserRow {
+  id: string;
+  name: string;
+  email: string;
+  role: "STUDENT" | "TEACHER";
+  createdAt: string;
+  _count: { programs: number; runs: number };
+}
+
 export interface LessonInput {
   title: string;
   description: string;

@@ -1,4 +1,4 @@
-import { Activity, BookOpen, LayoutDashboard, ListChecks, Users } from "lucide-react";
+import { Activity, BellRing, BookOpen, LayoutDashboard, ListChecks, Users } from "lucide-react";
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar, { type SidebarLink } from "./Sidebar";
@@ -6,7 +6,8 @@ import Topbar from "./Topbar";
 
 const links: SidebarLink[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/admin/students", label: "Students", icon: Users },
+  { to: "/admin/students", label: "Users", icon: Users },
+  { to: "/admin/notifications", label: "Notifications", icon: BellRing },
   { to: "/admin/lessons", label: "Lessons", icon: BookOpen },
   { to: "/admin/exercises", label: "Exercises", icon: ListChecks },
   { to: "/admin/stats", label: "Statistics", icon: Activity },

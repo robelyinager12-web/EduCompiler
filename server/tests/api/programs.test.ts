@@ -20,6 +20,8 @@ const db = vi.hoisted(() => ({
   },
   exercise: { findUnique: vi.fn() },
   exerciseSubmission: { create: vi.fn() },
+  notification: { create: vi.fn() },
+  $transaction: vi.fn(),
 }));
 vi.mock("../../src/config/prisma", () => ({ prisma: db }));
 
@@ -40,6 +42,7 @@ function asUser(id = "u1") {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  db.$transaction.mockImplementation((callback) => callback(db));
 });
 
 describe("programs", () => {

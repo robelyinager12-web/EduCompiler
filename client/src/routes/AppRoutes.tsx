@@ -3,6 +3,7 @@ import AdminLayout from "../components/layout/AdminLayout";
 import PublicLayout from "../components/layout/PublicLayout";
 import StudentLayout from "../components/layout/StudentLayout";
 import AdminDashboardPage from "../pages/admin/AdminDashboardPage";
+import AdminNotificationsPage from "../pages/admin/AdminNotificationsPage";
 import ExerciseManagementPage from "../pages/admin/ExerciseManagementPage";
 import LessonManagementPage from "../pages/admin/LessonManagementPage";
 import StatisticsPage from "../pages/admin/StatisticsPage";
@@ -62,6 +63,7 @@ export default function AppRoutes() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboardPage />} />
           <Route path="students" element={<StudentManagementPage />} />
+          <Route path="notifications" element={<AdminNotificationsPage />} />
           <Route path="lessons" element={<LessonManagementPage />} />
           <Route path="exercises" element={<ExerciseManagementPage />} />
           <Route path="stats" element={<StatisticsPage />} />

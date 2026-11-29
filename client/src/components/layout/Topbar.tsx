@@ -1,5 +1,6 @@
 import { Menu } from "lucide-react";
 import ThemeToggle from "../common/ThemeToggle";
+import NotificationCenter from "./NotificationCenter";
 import ProfileMenu from "./ProfileMenu";
 
 interface Props {
@@ -23,6 +24,7 @@ export default function Topbar({ title, onMenuClick }: Props) {
         <span className="font-semibold">{title}</span>
       </div>
       <div className="flex items-center gap-3">
+        <NotificationCenter />
         <ThemeToggle />
         <ProfileMenu />
       </div>

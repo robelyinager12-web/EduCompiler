@@ -53,11 +53,11 @@ export default function ProfileMenu() {
             <p className="truncate text-sm font-semibold">{user.name}</p>
             <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
             <p className="mt-1 text-xs uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
-              {user.role === "ADMIN" ? "Administrator" : "Student"}
+              {user.role === "ADMIN" ? "Administrator" : user.role === "TEACHER" ? "Teacher" : "Student"}
             </p>
           </div>
 
-          {user.role === "STUDENT" && (
+          {user.role !== "ADMIN" && (
             <Link
               to="/app/profile"
               role="menuitem"

@@ -32,19 +32,20 @@ educational pseudo-assembly for an imaginary machine, not executable machine cod
 
 **Web application**
 
-- Registration and login (JWT), student and administrator roles
+- Registration and login (JWT), student, teacher, and administrator roles
 - Compiler workspace: Monaco editor with EduLang highlighting and error squiggles, a tab for
   every phase, a React Flow AST and pipeline diagram
 - Saved programs, compilation history, lessons with progress, exercises with automatic checking
+- Live, role-targeted notifications with announcements, course updates and activity alerts
 - Dashboard, light and dark themes, responsive layout with a mobile menu
-- Admin area: statistics, student list and deletion, lesson and exercise management
+- Admin area: statistics, learner/teacher role management, announcements, and lesson and exercise management
 
 ## Technology
 
 | Part | Technology |
 |---|---|
 | Client | React, Vite, TypeScript, Tailwind CSS, React Router, Axios, Monaco Editor, React Flow, Lucide |
-| Server | Node.js, Express, TypeScript, JWT, bcrypt, Zod, Helmet, express-rate-limit |
+| Server | Node.js, Express, TypeScript, JWT, Socket.IO, bcrypt, Zod, Helmet, express-rate-limit |
 | Database | Neon PostgreSQL with Prisma |
 | Quality | Vitest, Supertest, Testing Library, ESLint, Prettier |
 | Hosting | Vercel (client), Render (API), Neon (database) |

@@ -1,8 +1,13 @@
+import { createServer } from "node:http";
 import app from "./app";
 import { env } from "./config/env";
 import { prisma } from "./config/prisma";
+import { initializeNotificationSocket } from "./realtime/notificationSocket";
 
 const MAX_DATABASE_ATTEMPTS = 5;
+const httpServer = createServer(app);
+
+initializeNotificationSocket(httpServer);
 
 async function waitForDatabase(): Promise<void> {
   for (let attempt = 1; attempt <= MAX_DATABASE_ATTEMPTS; attempt += 1) {
@@ -26,7 +31,7 @@ async function waitForDatabase(): Promise<void> {
 async function startServer(): Promise<void> {
   await waitForDatabase();
   // Render provides PORT automatically; env.ts reads process.env.PORT.
-  app.listen(env.PORT, () => {
+  httpServer.listen(env.PORT, () => {
     console.log(`EduCompiler API running on port ${env.PORT} (${env.NODE_ENV})`);
   });
 }

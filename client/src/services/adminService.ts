@@ -4,6 +4,7 @@ import type {
   ConceptInfo,
   ExerciseInput,
   LessonInput,
+  ManagedUserRow,
   StudentRow,
 } from "../types/admin.types";
 import type { ApiResponse } from "../types/auth.types";
@@ -26,6 +27,21 @@ export async function fetchStudents(page = 1, limit = 10): Promise<Paged<Student
 
 export async function deleteStudent(id: string): Promise<void> {
   await api.delete(`/admin/students/${enc(id)}`);
+}
+
+export async function fetchManagedUsers(page = 1, limit = 10): Promise<Paged<ManagedUserRow>> {
+  const res = await api.get<ApiResponse<Paged<ManagedUserRow>>>("/admin/users", {
+    params: { page, limit },
+  });
+  return res.data.data;
+}
+
+export async function updateLearnerRole(id: string, role: "STUDENT" | "TEACHER"): Promise<void> {
+  await api.patch(`/admin/users/${enc(id)}/role`, { role });
+}
+
+export async function deleteManagedUser(id: string): Promise<void> {
+  await api.delete(`/admin/users/${enc(id)}`);
 }
 
 export async function createLesson(input: LessonInput): Promise<void> {

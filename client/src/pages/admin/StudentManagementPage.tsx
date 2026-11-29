@@ -5,7 +5,11 @@ import Card from "../../components/common/Card";
 import ErrorMessage from "../../components/common/ErrorMessage";
 import PageState from "../../components/common/PageState";
 import { useFetch } from "../../hooks/useFetch";
-import { deleteStudent, fetchStudents } from "../../services/adminService";
+import {
+  deleteManagedUser,
+  fetchManagedUsers,
+  updateLearnerRole,
+} from "../../services/adminService";
 import { getErrorMessage } from "../../services/api";
 import { formatDate } from "../../utils/formatDate";
 
@@ -13,12 +17,12 @@ const PAGE_SIZE = 10;
 
 export default function StudentManagementPage() {
   const [page, setPage] = useState(1);
-  const students = useFetch(() => fetchStudents(page, PAGE_SIZE), `students-${page}`);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const users = useFetch(() => fetchManagedUsers(page, PAGE_SIZE), `managed-users-${page}`);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const items = students.data?.items ?? [];
-  const total = students.data?.total ?? 0;
+  const items = users.data?.items ?? [];
+  const total = users.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   async function handleDelete(id: string, name: string) {
@@ -28,28 +32,42 @@ export default function StudentManagementPage() {
     if (!ok) return;
 
     setActionError(null);
-    setDeletingId(id);
+    setBusyId(id);
     try {
-      await deleteStudent(id);
+      await deleteManagedUser(id);
       // Deleting the last row of a page would leave an empty page.
       if (items.length === 1 && page > 1) setPage(page - 1);
-      else students.reload();
+      else users.reload();
     } catch (err) {
       setActionError(getErrorMessage(err));
     } finally {
-      setDeletingId(null);
+      setBusyId(null);
+    }
+  }
+
+  async function handleRoleChange(id: string, role: "STUDENT" | "TEACHER") {
+    setActionError(null);
+    setBusyId(id);
+    try {
+      await updateLearnerRole(id, role);
+      users.reload();
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+      users.reload();
+    } finally {
+      setBusyId(null);
     }
   }
 
   return (
     <div className="space-y-4 p-6">
-      <h1 className="text-2xl font-bold">Student management</h1>
+      <h1 className="text-2xl font-bold">Student and teacher management</h1>
       {actionError && <ErrorMessage message={actionError} />}
 
-      <PageState loading={students.loading} error={students.error} onRetry={students.reload}>
+      <PageState loading={users.loading} error={users.error} onRetry={users.reload}>
         {items.length === 0 ? (
           <Card>
-            <p className="text-slate-600 dark:text-slate-300">No students have registered yet.</p>
+            <p className="text-slate-600 dark:text-slate-300">No students or teachers have registered yet.</p>
           </Card>
         ) : (
           <>
@@ -59,6 +77,7 @@ export default function StudentManagementPage() {
                   <tr>
                     <th className="px-4 py-3">Name</th>
                     <th className="px-4 py-3">Email</th>
+                    <th className="px-4 py-3">Role</th>
                     <th className="px-4 py-3">Joined</th>
                     <th className="px-4 py-3">Programs</th>
                     <th className="px-4 py-3">Runs</th>
@@ -68,19 +87,33 @@ export default function StudentManagementPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                  {items.map((student) => (
-                    <tr key={student.id}>
-                      <td className="px-4 py-2 font-medium">{student.name}</td>
-                      <td className="px-4 py-2">{student.email}</td>
-                      <td className="px-4 py-2 whitespace-nowrap">{formatDate(student.createdAt)}</td>
-                      <td className="px-4 py-2">{student._count.programs}</td>
-                      <td className="px-4 py-2">{student._count.runs}</td>
+                  {items.map((user) => (
+                    <tr key={user.id}>
+                      <td className="px-4 py-2 font-medium">{user.name}</td>
+                      <td className="px-4 py-2">{user.email}</td>
+                      <td className="px-4 py-2">
+                        <select
+                          aria-label={`Role for ${user.name}`}
+                          value={user.role}
+                          disabled={busyId === user.id}
+                          onChange={(event) =>
+                            handleRoleChange(user.id, event.target.value as "STUDENT" | "TEACHER")
+                          }
+                          className="rounded-lg border border-slate-300 bg-white px-2 py-1 dark:border-slate-600 dark:bg-slate-800"
+                        >
+                          <option value="STUDENT">Student</option>
+                          <option value="TEACHER">Teacher</option>
+                        </select>
+                      </td>
+                      <td className="px-4 py-2 whitespace-nowrap">{formatDate(user.createdAt)}</td>
+                      <td className="px-4 py-2">{user._count.programs}</td>
+                      <td className="px-4 py-2">{user._count.runs}</td>
                       <td className="px-4 py-2 text-right">
                         <Button
                           variant="secondary"
-                          aria-label={`Delete ${student.name}`}
-                          disabled={deletingId === student.id}
-                          onClick={() => handleDelete(student.id, student.name)}
+                          aria-label={`Delete ${user.name}`}
+                          disabled={busyId === user.id}
+                          onClick={() => handleDelete(user.id, user.name)}
                         >
                           <Trash2 size={16} />
                         </Button>
@@ -96,7 +129,7 @@ export default function StudentManagementPage() {
                 Previous
               </Button>
               <span className="text-sm text-slate-500 dark:text-slate-400">
-                Page {page} of {pages} ({total} students)
+                Page {page} of {pages} ({total} users)
               </span>
               <Button
                 variant="secondary"

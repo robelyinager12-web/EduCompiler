@@ -1,10 +1,12 @@
 import { prisma } from "../config/prisma";
+import { publishNotificationChanges } from "../realtime/notificationSocket";
 import { ApiError } from "../utils/ApiError";
 import { toJson } from "../utils/json";
 import { isPrismaCode } from "../utils/prismaErrors";
 import type { ExerciseInput } from "../validators/exercise.validator";
 import { runCompiler } from "./compiler.service";
 import { checkSubmission } from "./exerciseChecker";
+import { createNotificationInTransaction } from "./notification.service";
 
 // "expectedConcept" is the answer key. Student-facing queries never select it.
 const publicFields = {
@@ -32,7 +34,7 @@ export async function getExercise(id: string) {
 export async function submitExercise(userId: string, exerciseId: string, sourceCode: string) {
   const exercise = await prisma.exercise.findUnique({
     where: { id: exerciseId },
-    select: { id: true, starterCode: true, expectedConcept: true },
+    select: { id: true, title: true, starterCode: true, expectedConcept: true },
   });
   if (!exercise) throw new ApiError(404, "Exercise not found.");
 
@@ -60,10 +62,24 @@ export async function submitExercise(userId: string, exerciseId: string, sourceC
     feedback: check ? check.feedback : "Submitted. This exercise has no automatic check.",
   };
 
-  return prisma.exerciseSubmission.create({
-    data: { userId, exerciseId, sourceCode, result: toJson(result) },
-    select: { id: true, exerciseId: true, result: true, submittedAt: true },
+  const saved = await prisma.$transaction(async (tx) => {
+    const submission = await tx.exerciseSubmission.create({
+      data: { userId, exerciseId, sourceCode, result: toJson(result) },
+      select: { id: true, exerciseId: true, result: true, submittedAt: true },
+    });
+    const notify = check?.passed === true;
+    if (notify) {
+      await createNotificationInTransaction(tx, userId, {
+        title: "Exercise completed",
+        message: `You completed "${exercise.title}" successfully.`,
+        category: "ACTIVITY",
+        href: `/app/exercises/${exerciseId}`,
+      });
+    }
+    return { submission, notify };
   });
+  if (saved.notify) publishNotificationChanges([userId]);
+  return saved.submission;
 }
 
 // ---------- Admin: the answer key is visible here ----------

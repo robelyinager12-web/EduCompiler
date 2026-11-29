@@ -24,7 +24,9 @@ export default function ProfilePage() {
           </div>
           <div>
             <dt className="text-slate-500 dark:text-slate-400">Role</dt>
-            <dd className="font-medium">{user?.role === "ADMIN" ? "Administrator" : "Student"}</dd>
+            <dd className="font-medium">
+              {user?.role === "ADMIN" ? "Administrator" : user?.role === "TEACHER" ? "Teacher" : "Student"}
+            </dd>
           </div>
         </dl>
       </Card>

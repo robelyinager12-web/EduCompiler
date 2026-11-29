@@ -5,6 +5,8 @@ const db = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
   exercise: { findUnique: vi.fn(), create: vi.fn() },
   exerciseSubmission: { create: vi.fn() },
+  notification: { create: vi.fn() },
+  $transaction: vi.fn(),
 }));
 vi.mock("../../src/config/prisma", () => ({ prisma: db }));
 
@@ -22,6 +24,8 @@ const exercise = { id: "e1", starterCode: 'int a = "x";', expectedConcept: "comp
 beforeEach(() => {
   vi.resetAllMocks();
   db.exerciseSubmission.create.mockResolvedValue({ id: "s1" });
+  db.notification.create.mockResolvedValue({});
+  db.$transaction.mockImplementation((callback) => callback(db));
 });
 
 describe("exercise submission checking", () => {
@@ -37,6 +41,11 @@ describe("exercise submission checking", () => {
       passed: true,
       conceptChecked: true,
     });
+    expect(db.notification.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ userId: "u1", category: "ACTIVITY" }),
+      }),
+    );
   });
 
   it("records a failure with feedback for a wrong solution", async () => {

@@ -1,6 +1,7 @@
 import { BookOpen, Code, FolderOpen, History, LayoutDashboard, ListChecks, User } from "lucide-react";
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 import Sidebar, { type SidebarLink } from "./Sidebar";
 import Topbar from "./Topbar";
 
@@ -16,17 +17,19 @@ const links: SidebarLink[] = [
 
 export default function StudentLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user } = useAuth();
+  const isTeacher = user?.role === "TEACHER";
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
       <Sidebar
         links={links}
-        subtitle="Student"
+        subtitle={isTeacher ? "Teacher" : "Student"}
         mobileOpen={menuOpen}
         onClose={() => setMenuOpen(false)}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar title="Student area" onMenuClick={() => setMenuOpen(true)} />
+        <Topbar title={isTeacher ? "Teacher area" : "Student area"} onMenuClick={() => setMenuOpen(true)} />
         <main className="flex-1">
           <Outlet />
         </main>

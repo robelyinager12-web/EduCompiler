@@ -3,7 +3,13 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
-  user: { findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn(), delete: vi.fn() },
+  user: {
+    findUnique: vi.fn(),
+    findMany: vi.fn(),
+    count: vi.fn(),
+    delete: vi.fn(),
+    update: vi.fn(),
+  },
   program: { count: vi.fn() },
   compilationRun: { count: vi.fn() },
   lesson: { create: vi.fn(), update: vi.fn(), delete: vi.fn(), count: vi.fn() },
@@ -16,6 +22,16 @@ const db = vi.hoisted(() => ({
     count: vi.fn(),
   },
   exerciseSubmission: { count: vi.fn() },
+  notification: {
+    create: vi.fn(),
+    createMany: vi.fn(),
+    findMany: vi.fn(),
+    findFirst: vi.fn(),
+    count: vi.fn(),
+    updateMany: vi.fn(),
+    deleteMany: vi.fn(),
+  },
+  $transaction: vi.fn(),
 }));
 vi.mock("../../src/config/prisma", () => ({ prisma: db }));
 
@@ -39,6 +55,10 @@ const lessonBody = {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  db.$transaction.mockImplementation((callback) => callback(db));
+  db.user.findMany.mockResolvedValue([]);
+  db.notification.createMany.mockResolvedValue({ count: 0 });
+  db.notification.create.mockResolvedValue({});
 });
 
 describe("admin access control", () => {
@@ -112,17 +132,51 @@ describe("admin statistics and students", () => {
     const res = await request(app).delete("/api/admin/students/nope").set(authHeader);
     expect(res.status).toBe(404);
   });
+
+  it("allows administrators to promote a student to teacher", async () => {
+    const headers = asRole("ADMIN");
+    db.user.findUnique
+      .mockResolvedValueOnce(adminUser)
+      .mockResolvedValueOnce({ id: "s1", role: "STUDENT" });
+    db.user.update.mockResolvedValue({ id: "s1", role: "TEACHER" });
+
+    const res = await request(app)
+      .patch("/api/admin/users/s1/role")
+      .set(headers)
+      .send({ role: "TEACHER" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.role).toBe("TEACHER");
+    expect(db.user.update).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "s1" }, data: { role: "TEACHER" } }),
+    );
+    expect(db.notification.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ userId: "s1", category: "SYSTEM" }),
+      }),
+    );
+  });
 });
 
 describe("admin lessons", () => {
   it("creates a lesson with a default difficulty", async () => {
     const headers = asRole("ADMIN");
     db.lesson.create.mockResolvedValue({ id: "l1", ...lessonBody });
+    db.user.findMany.mockResolvedValue([{ id: "s1" }, { id: "t1" }]);
+    db.notification.createMany.mockResolvedValue({ count: 2 });
     const res = await request(app).post("/api/lessons").set(headers).send(lessonBody);
     expect(res.status).toBe(201);
     expect(db.lesson.create.mock.calls[0][0].data).toEqual({
       ...lessonBody,
       difficulty: "BEGINNER",
+    });
+    expect(db.user.findMany.mock.calls[0][0].where).toEqual({
+      role: { in: ["STUDENT", "TEACHER"] },
+    });
+    expect(db.notification.createMany.mock.calls[0][0].data).toHaveLength(2);
+    expect(db.notification.createMany.mock.calls[0][0].data[0]).toMatchObject({
+      category: "COURSE_UPDATE",
+      href: "/app/lessons/l1",
     });
   });
 
