@@ -88,6 +88,9 @@ Requirements: Node.js 20 or newer, Git, and a Neon account.
     npm run prisma:seed         # admin account, 5 lessons, 10 exercises
     npm run dev                 # http://localhost:5000
 
+The API verifies its database connection before listening and retries brief Neon
+connection-startup failures.
+
     # Client (a second terminal)
     cd client
     npm install
