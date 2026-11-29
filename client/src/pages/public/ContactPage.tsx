@@ -1,4 +1,4 @@
-import { FormEvent, useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Mail, MapPin, MessageSquare } from "lucide-react";
 import SocialIcon from "../../components/common/SocialIcon";
 

@@ -4,7 +4,7 @@ export const EDULANG_ID = "edulang";
 
 // Syntax highlighting for EduLang (a Monarch tokenizer).
 export function registerEduLang(monaco: Monaco): void {
-  if (monaco.languages.getLanguages().some((l) => l.id === EDULANG_ID)) return;
+  if (monaco.languages.getLanguages().some((language: { id: string }) => language.id === EDULANG_ID)) return;
 
   monaco.languages.register({ id: EDULANG_ID });
   monaco.languages.setLanguageConfiguration(EDULANG_ID, {

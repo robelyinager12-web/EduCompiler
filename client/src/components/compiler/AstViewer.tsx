@@ -1,6 +1,7 @@
 import "@xyflow/react/dist/style.css";
 import { Background, Controls, Position, ReactFlow, type Edge, type Node } from "@xyflow/react";
 import { useMemo } from "react";
+import { isDarkTheme } from "../../context/theme-context";
 import { useTheme } from "../../hooks/useTheme";
 import type { Expr, ProgramNode, Stmt } from "../../types/compiler.types";
 
@@ -101,7 +102,7 @@ export default function AstViewer({ ast }: { ast: ProgramNode }) {
         edges={graph.edges}
         fitView
         minZoom={0.2}
-        colorMode={theme}
+        forceColorMode={isDarkTheme(theme) ? "dark" : "light"}
         nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable={false}

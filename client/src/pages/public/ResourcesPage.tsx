@@ -1,4 +1,4 @@
-import { BookOpen, Braces, FileCode2, GraduationCap, PlayCircle } from "lucide-react";
+import { Braces, FileCode2, GraduationCap, PlayCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const resources = [

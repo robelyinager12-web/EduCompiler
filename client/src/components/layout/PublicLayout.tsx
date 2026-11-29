@@ -4,13 +4,13 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import ThemeToggle from "../common/ThemeToggle";
 
-const navLinks = [
+const navLinks: { to: string; label: string; end?: boolean }[] = [
   { to: "/", label: "Home", end: true },
   { to: "/features", label: "Features" },
   { to: "/about", label: "About" },
   { to: "/resources", label: "Resources" },
   { to: "/contact", label: "Contact" },
-] as const;
+];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   isActive

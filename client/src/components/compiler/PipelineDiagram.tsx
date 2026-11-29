@@ -1,6 +1,7 @@
 import "@xyflow/react/dist/style.css";
 import { Position, ReactFlow, type Edge, type Node } from "@xyflow/react";
 import { useMemo } from "react";
+import { isDarkTheme } from "../../context/theme-context";
 import { useTheme } from "../../hooks/useTheme";
 import type { PhaseReport } from "../../types/compiler.types";
 
@@ -41,7 +42,7 @@ export default function PipelineDiagram({ phases }: { phases: PhaseReport[] }) {
         nodes={graph.nodes}
         edges={graph.edges}
         fitView
-        colorMode={theme}
+        forceColorMode={isDarkTheme(theme) ? "dark" : "light"}
         nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable={false}
