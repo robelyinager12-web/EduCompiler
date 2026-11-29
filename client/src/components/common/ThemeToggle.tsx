@@ -54,7 +54,7 @@ export default function ThemeToggle() {
         title={`Current theme: ${selectedThemeLabel}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"
+        className="grid h-11 w-11 place-items-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white"
       >
         <SelectedThemeIcon aria-hidden="true" size={18} />
       </button>
@@ -63,7 +63,7 @@ export default function ThemeToggle() {
         <section
           role="dialog"
           aria-label="Choose a theme"
-          className="absolute right-0 top-full z-[60] mt-2 w-[272px] rounded-xl border border-slate-200 bg-white p-3 text-slate-800 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          className="theme-menu-panel absolute right-0 top-full z-[60] mt-2 w-[min(272px,calc(100vw-1rem))] rounded-xl border border-slate-200 bg-white p-3 text-slate-800 shadow-xl dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
         >
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-bold">Choose a Theme</h2>
@@ -86,7 +86,7 @@ export default function ThemeToggle() {
                   type="button"
                   onClick={() => setTheme(id)}
                   aria-pressed={selected}
-                  className={`flex h-9 items-center gap-2 rounded-lg border px-2 text-left text-xs font-medium transition ${
+                  className={`flex min-h-11 items-center gap-2 rounded-lg border px-2 text-left text-xs font-medium transition ${
                     selected
                       ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-200"
                       : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"

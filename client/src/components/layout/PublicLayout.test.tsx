@@ -24,10 +24,8 @@ describe("PublicLayout mobile navigation", () => {
     renderPublicLayout();
 
     const toggle = screen.getByRole("button", { name: "Open navigation menu" });
-    const mobileNav = screen.getByRole("navigation", {
-      name: "Mobile navigation",
-      hidden: true,
-    });
+    const mobileNav = document.getElementById("mobile-navigation");
+    expect(mobileNav).not.toBeNull();
 
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(mobileNav).toHaveAttribute("aria-hidden", "true");
@@ -35,11 +33,19 @@ describe("PublicLayout mobile navigation", () => {
     fireEvent.click(toggle);
 
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    for (const label of ["Home", "Features", "About", "Resources", "Contact", "Log in", "Register"]) {
-      expect(within(mobileNav).getByRole("link", { name: label })).toBeInTheDocument();
+    for (const label of [
+      "Home",
+      "Features",
+      "About",
+      "Resources",
+      "Contact",
+      "Log in",
+      "Register",
+    ]) {
+      expect(within(mobileNav!).getByRole("link", { name: label })).toBeInTheDocument();
     }
 
-    fireEvent.click(within(mobileNav).getByRole("link", { name: "About" }));
+    fireEvent.click(within(mobileNav!).getByRole("link", { name: "About" }));
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });
 

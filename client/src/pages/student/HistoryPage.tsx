@@ -18,7 +18,7 @@ export default function HistoryPage() {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div className="space-y-4 p-6">
+    <div className="min-w-0 space-y-4 p-4 sm:p-6">
       <h1 className="text-2xl font-bold">Compilation history</h1>
       <p className="text-sm text-slate-500 dark:text-slate-400">
         The newest 200 compilations are kept.
@@ -57,7 +57,11 @@ export default function HistoryPage() {
             </Card>
 
             <div className="flex items-center justify-between">
-              <Button variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              <Button
+                variant="secondary"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => p - 1)}
+              >
                 Previous
               </Button>
               <span className="text-sm text-slate-500 dark:text-slate-400">

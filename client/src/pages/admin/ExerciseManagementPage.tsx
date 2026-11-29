@@ -61,7 +61,11 @@ export default function ExerciseManagementPage() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   async function handleDelete(id: string, title: string) {
-    if (!window.confirm(`Delete the exercise "${title}"? Student submissions for it are removed too.`)) {
+    if (
+      !window.confirm(
+        `Delete the exercise "${title}"? Student submissions for it are removed too.`,
+      )
+    ) {
       return;
     }
     setActionError(null);
@@ -78,7 +82,7 @@ export default function ExerciseManagementPage() {
 
   if (mode.kind === "form") {
     return (
-      <div className="p-6">
+      <div className="min-w-0 p-4 sm:p-6">
         <ExerciseEditor
           key={mode.exercise?.id ?? "new"}
           exercise={mode.exercise}
@@ -93,19 +97,30 @@ export default function ExerciseManagementPage() {
   }
 
   return (
-    <div className="space-y-4 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Exercise management</h1>
-        <Button onClick={() => setMode({ kind: "form", exercise: null })} className="flex items-center gap-1.5">
+    <div className="min-w-0 space-y-4 p-4 sm:p-6">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <h1 className="break-words text-2xl leading-tight font-bold">
+          Exercise management
+        </h1>
+        <Button
+          onClick={() => setMode({ kind: "form", exercise: null })}
+          className="flex items-center gap-1.5"
+        >
           <Plus size={16} /> New exercise
         </Button>
       </div>
       {actionError && <ErrorMessage message={actionError} />}
 
-      <PageState loading={exercises.loading} error={exercises.error} onRetry={exercises.reload}>
+      <PageState
+        loading={exercises.loading}
+        error={exercises.error}
+        onRetry={exercises.reload}
+      >
         {(exercises.data ?? []).length === 0 ? (
           <Card>
-            <p className="text-slate-600 dark:text-slate-300">No exercises yet. Create the first one.</p>
+            <p className="text-slate-600 dark:text-slate-300">
+              No exercises yet. Create the first one.
+            </p>
           </Card>
         ) : (
           <ul className="space-y-3">

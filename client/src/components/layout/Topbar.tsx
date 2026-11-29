@@ -10,20 +10,20 @@ interface Props {
 
 export default function Topbar({ title, onMenuClick }: Props) {
   return (
-    <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-700 dark:bg-slate-800 md:px-6">
-      <div className="flex items-center gap-2">
+    <header className="flex min-h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-4 dark:border-slate-700 dark:bg-slate-800 md:px-6">
+      <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
         {onMenuClick && (
           <button
             onClick={onMenuClick}
             aria-label="Open menu"
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden dark:text-slate-300 dark:hover:bg-slate-700"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 md:hidden dark:text-slate-300 dark:hover:bg-slate-700"
           >
             <Menu size={20} />
           </button>
         )}
-        <span className="font-semibold">{title}</span>
+        <span className="truncate text-sm font-semibold sm:text-base">{title}</span>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         <NotificationCenter />
         <ThemeToggle />
         <ProfileMenu />

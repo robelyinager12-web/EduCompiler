@@ -30,7 +30,11 @@ export default function RegisterPage() {
   const confirmError =
     confirm.length > 0 && confirm !== password ? "Passwords do not match." : undefined;
   const canSubmit =
-    name.trim() && email.trim() && password.length >= 8 && !passwordError && confirm === password;
+    name.trim() &&
+    email.trim() &&
+    password.length >= 8 &&
+    !passwordError &&
+    confirm === password;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -46,7 +50,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-6">
+    <main className="mx-auto min-w-0 max-w-md p-4 sm:p-6">
       <Card title="Create your student account" className="mt-10">
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {error && <ErrorMessage message={error} />}

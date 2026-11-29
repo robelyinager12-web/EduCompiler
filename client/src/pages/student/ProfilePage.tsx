@@ -9,7 +9,7 @@ export default function ProfilePage() {
   const progress = useFetch(fetchProgress, "progress-profile");
 
   return (
-    <div className="space-y-4 p-6">
+    <div className="min-w-0 space-y-4 p-4 sm:p-6">
       <h1 className="text-2xl font-bold">Profile</h1>
 
       <Card title="Account">
@@ -25,14 +25,22 @@ export default function ProfilePage() {
           <div>
             <dt className="text-slate-500 dark:text-slate-400">Role</dt>
             <dd className="font-medium">
-              {user?.role === "ADMIN" ? "Administrator" : user?.role === "TEACHER" ? "Teacher" : "Student"}
+              {user?.role === "ADMIN"
+                ? "Administrator"
+                : user?.role === "TEACHER"
+                  ? "Teacher"
+                  : "Student"}
             </dd>
           </div>
         </dl>
       </Card>
 
       <Card title="Your activity">
-        <PageState loading={progress.loading} error={progress.error} onRetry={progress.reload}>
+        <PageState
+          loading={progress.loading}
+          error={progress.error}
+          onRetry={progress.reload}
+        >
           <dl className="grid gap-3 text-sm sm:grid-cols-3">
             <div>
               <dt className="text-slate-500 dark:text-slate-400">Saved programs</dt>
@@ -45,7 +53,8 @@ export default function ProfilePage() {
             <div>
               <dt className="text-slate-500 dark:text-slate-400">Lessons completed</dt>
               <dd className="text-xl font-bold">
-                {progress.data?.completedLessonIds.length ?? 0}/{progress.data?.totalLessons ?? 0}
+                {progress.data?.completedLessonIds.length ?? 0}/
+                {progress.data?.totalLessons ?? 0}
               </dd>
             </div>
           </dl>

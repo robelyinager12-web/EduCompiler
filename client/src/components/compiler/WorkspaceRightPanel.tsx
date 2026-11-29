@@ -58,7 +58,7 @@ export default function WorkspaceRightPanel({ result, stale, running, runError }
             aria-selected={tab === t.id}
             aria-controls="phase-panel"
             onClick={() => setTab(t.id)}
-            className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${
+            className={`min-h-11 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${
               tab === t.id
                 ? "bg-indigo-600 font-medium text-white"
                 : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700"
@@ -88,9 +88,13 @@ export default function WorkspaceRightPanel({ result, stale, running, runError }
             <>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={result.status === "SUCCESS" ? "green" : "red"}>
-                  {result.status === "SUCCESS" ? "Compilation succeeded" : "Compilation failed"}
+                  {result.status === "SUCCESS"
+                    ? "Compilation succeeded"
+                    : "Compilation failed"}
                 </Badge>
-                {result.failedPhase && <span className="text-sm">Stopped at: {result.failedPhase}</span>}
+                {result.failedPhase && (
+                  <span className="text-sm">Stopped at: {result.failedPhase}</span>
+                )}
                 <span className="text-sm text-slate-500">
                   {result.errors.length} errors, {result.warnings.length} warnings
                 </span>
@@ -103,10 +107,18 @@ export default function WorkspaceRightPanel({ result, stale, running, runError }
           ))}
 
         {tab === "tokens" &&
-          (result?.tokens ? <TokenTable tokens={result.tokens} /> : <Unavailable result={result} />)}
+          (result?.tokens ? (
+            <TokenTable tokens={result.tokens} />
+          ) : (
+            <Unavailable result={result} />
+          ))}
 
         {tab === "ast" &&
-          (result?.ast ? <AstViewer ast={result.ast} /> : <Unavailable result={result} />)}
+          (result?.ast ? (
+            <AstViewer ast={result.ast} />
+          ) : (
+            <Unavailable result={result} />
+          ))}
 
         {tab === "semantic" &&
           (result?.symbolTable ? (
@@ -114,7 +126,9 @@ export default function WorkspaceRightPanel({ result, stale, running, runError }
               <h3 className="text-sm font-semibold">Symbol table</h3>
               <SymbolTableView symbols={result.symbolTable} />
               <ErrorList
-                diagnostics={[...result.errors, ...result.warnings].filter((d) => d.phase === "semantic")}
+                diagnostics={[...result.errors, ...result.warnings].filter(
+                  (d) => d.phase === "semantic",
+                )}
               />
             </>
           ) : (
@@ -126,7 +140,8 @@ export default function WorkspaceRightPanel({ result, stale, running, runError }
             <>
               <CodeBlock code={result.intermediateCode.text} label="Three-address code" />
               <p className="text-xs text-slate-500">
-                Three-address code: each line does at most one operation. t1, t2... are temporaries.
+                Three-address code: each line does at most one operation. t1, t2... are
+                temporaries.
               </p>
             </>
           ) : (

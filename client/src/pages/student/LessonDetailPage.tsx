@@ -7,7 +7,11 @@ import ErrorMessage from "../../components/common/ErrorMessage";
 import PageState from "../../components/common/PageState";
 import { useFetch } from "../../hooks/useFetch";
 import { getErrorMessage } from "../../services/api";
-import { fetchLesson, fetchProgress, setLessonCompleted } from "../../services/lessonService";
+import {
+  fetchLesson,
+  fetchProgress,
+  setLessonCompleted,
+} from "../../services/lessonService";
 
 export default function LessonDetailPage() {
   const { id = "" } = useParams();
@@ -32,7 +36,7 @@ export default function LessonDetailPage() {
   }
 
   return (
-    <div className="space-y-4 p-6">
+    <div className="min-w-0 space-y-4 p-4 sm:p-6">
       <Link to="/app/lessons" className="text-sm text-indigo-600 hover:underline">
         Back to lessons
       </Link>
@@ -46,11 +50,17 @@ export default function LessonDetailPage() {
               </span>
               <DifficultyBadge difficulty={lesson.data.difficulty} />
             </div>
-            <h1 className="text-2xl font-bold">{lesson.data.title}</h1>
-            <p className="mt-1 text-slate-600 dark:text-slate-300">{lesson.data.description}</p>
+            <h1 className="break-words text-2xl leading-tight font-bold">
+              {lesson.data.title}
+            </h1>
+            <p className="mt-1 text-slate-600 dark:text-slate-300">
+              {lesson.data.description}
+            </p>
 
             {/* Plain text only. Lesson content is never rendered as HTML. */}
-            <div className="mt-6 whitespace-pre-wrap leading-relaxed">{lesson.data.content}</div>
+            <div className="mt-6 whitespace-pre-wrap break-words leading-relaxed">
+              {lesson.data.content}
+            </div>
 
             <div className="mt-8 space-y-3 border-t border-slate-200 pt-4 dark:border-slate-700">
               {actionError && <ErrorMessage message={actionError} />}

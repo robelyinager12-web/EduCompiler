@@ -13,9 +13,7 @@ const navLinks: { to: string; label: string; end?: boolean }[] = [
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  isActive
-    ? "font-semibold text-indigo-300"
-    : "text-slate-300 hover:text-white";
+  isActive ? "font-semibold text-indigo-300" : "text-slate-300 hover:text-white";
 
 export default function PublicLayout() {
   const { user, status } = useAuth();
@@ -39,7 +37,10 @@ export default function PublicLayout() {
       <header className="sticky top-0 z-50 bg-[#17243e] text-slate-200 shadow-[0_2px_10px_rgba(15,23,42,0.12)]">
         <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-12">
           <div className="flex h-14 items-center justify-between">
-            <Link to="/" className="flex items-center gap-2 text-[17px] font-bold tracking-tight">
+            <Link
+              to="/"
+              className="flex items-center gap-2 text-[17px] font-bold tracking-tight"
+            >
               <span className="grid h-8 w-8 place-items-center text-indigo-300">
                 <GraduationCap className="h-8 w-8" strokeWidth={2.2} />
               </span>
@@ -48,7 +49,10 @@ export default function PublicLayout() {
               </span>
             </Link>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-7 text-[12px] lg:flex">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden items-center gap-7 text-[12px] lg:flex"
+            >
               {navLinks.map(({ to, label, end }) => (
                 <NavLink key={to} to={to} end={end} className={navClass}>
                   {label}
@@ -91,9 +95,13 @@ export default function PublicLayout() {
                 aria-expanded={menuOpen}
                 aria-controls="mobile-navigation"
                 onClick={() => setMenuOpen((isOpen) => !isOpen)}
-                className="grid h-10 w-10 place-items-center rounded-lg text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 lg:hidden"
+                className="grid h-11 w-11 place-items-center rounded-lg text-slate-200 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-300 lg:hidden"
               >
-                {menuOpen ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
+                {menuOpen ? (
+                  <X aria-hidden="true" size={22} />
+                ) : (
+                  <Menu aria-hidden="true" size={22} />
+                )}
               </button>
             </div>
           </div>
@@ -116,7 +124,7 @@ export default function PublicLayout() {
                     end={end}
                     onClick={() => setMenuOpen(false)}
                     className={({ isActive }) =>
-                      `${navClass({ isActive })} rounded-lg px-3 py-2.5 text-sm`
+                      `${navClass({ isActive })} flex min-h-11 items-center rounded-lg px-3 py-2.5 text-sm`
                     }
                   >
                     {label}
@@ -137,14 +145,14 @@ export default function PublicLayout() {
                   <NavLink
                     to="/login"
                     onClick={() => setMenuOpen(false)}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2.5 text-sm font-semibold text-white hover:from-indigo-700 hover:to-violet-700"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2.5 text-sm font-semibold text-white hover:from-indigo-700 hover:to-violet-700"
                   >
                     <LogIn aria-hidden="true" className="h-4 w-4" /> Log in
                   </NavLink>
                   <NavLink
                     to="/register"
                     onClick={() => setMenuOpen(false)}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-400/50 px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-indigo-400/50 px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
                   >
                     <UserRoundPlus aria-hidden="true" className="h-4 w-4" /> Register
                   </NavLink>

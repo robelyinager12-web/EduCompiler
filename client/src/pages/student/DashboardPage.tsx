@@ -19,10 +19,12 @@ export default function DashboardPage() {
   const totalLessons = progress.data?.totalLessons ?? 0;
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="min-w-0 space-y-6 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Welcome back, {user?.name}</h1>
+          <h1 className="break-words text-2xl leading-tight font-bold">
+            Welcome back, {user?.name}
+          </h1>
           <p className="text-slate-600 dark:text-slate-300">
             Write a program, run the compiler, and see every phase.
           </p>
@@ -35,17 +37,42 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      <PageState loading={progress.loading} error={progress.error} onRetry={progress.reload}>
+      <PageState
+        loading={progress.loading}
+        error={progress.error}
+        onRetry={progress.reload}
+      >
         <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard icon={FolderOpen} label="Saved programs" value={progress.data?.programs ?? 0} />
-          <StatCard icon={Code} label="Recent compilations" value={progress.data?.compilations ?? 0} />
-          <StatCard icon={BookOpen} label="Lessons completed" value={`${completed}/${totalLessons}`} />
+          <StatCard
+            icon={FolderOpen}
+            label="Saved programs"
+            value={progress.data?.programs ?? 0}
+          />
+          <StatCard
+            icon={Code}
+            label="Recent compilations"
+            value={progress.data?.compilations ?? 0}
+          />
+          <StatCard
+            icon={BookOpen}
+            label="Lessons completed"
+            value={`${completed}/${totalLessons}`}
+          />
         </div>
 
         <Card title="Learning progress">
           <ProgressBar value={completed} max={totalLessons} label="Lessons" />
-          <div className="mt-3"><ProgressBar value={progress.data?.completedExerciseIds.length ?? 0} max={progress.data?.totalExercises ?? 0} label="Exercises" /></div>
-          <Link to="/app/lessons" className="mt-3 inline-block text-sm text-indigo-600 hover:underline">
+          <div className="mt-3">
+            <ProgressBar
+              value={progress.data?.completedExerciseIds.length ?? 0}
+              max={progress.data?.totalExercises ?? 0}
+              label="Exercises"
+            />
+          </div>
+          <Link
+            to="/app/lessons"
+            className="mt-3 inline-block text-sm text-indigo-600 hover:underline"
+          >
             Continue learning
           </Link>
         </Card>
@@ -55,7 +82,10 @@ export default function DashboardPage() {
         <PageState loading={recent.loading} error={recent.error} onRetry={recent.reload}>
           <RecentActivity runs={recent.data?.items ?? []} />
           {(recent.data?.total ?? 0) > 0 && (
-            <Link to="/app/history" className="mt-3 inline-block text-sm text-indigo-600 hover:underline">
+            <Link
+              to="/app/history"
+              className="mt-3 inline-block text-sm text-indigo-600 hover:underline"
+            >
               View all history
             </Link>
           )}

@@ -12,13 +12,15 @@ export default function LessonsPage() {
   const done = new Set(progress.data?.completedLessonIds ?? []);
 
   return (
-    <div className="space-y-4 p-6">
+    <div className="min-w-0 space-y-4 p-4 sm:p-6">
       <h1 className="text-2xl font-bold">Lessons</h1>
 
       <PageState loading={lessons.loading} error={lessons.error} onRetry={lessons.reload}>
         {(lessons.data ?? []).length === 0 ? (
           <Card>
-            <p className="text-slate-600 dark:text-slate-300">No lessons have been published yet.</p>
+            <p className="text-slate-600 dark:text-slate-300">
+              No lessons have been published yet.
+            </p>
           </Card>
         ) : (
           <ul className="grid gap-4 md:grid-cols-2">
@@ -36,8 +38,10 @@ export default function LessonsPage() {
                         </span>
                       )}
                     </div>
-                    <h2 className="text-lg font-semibold">{lesson.title}</h2>
-                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+                    <h2 className="break-words text-lg leading-tight font-semibold">
+                      {lesson.title}
+                    </h2>
+                    <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-300">
                       {lesson.description}
                     </p>
                     <div className="mt-3">

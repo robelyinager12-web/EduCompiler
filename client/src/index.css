@@ -2,6 +2,12 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html[data-theme] {
   --color-white: var(--theme-surface);
   --color-slate-50: var(--theme-background);
@@ -10,8 +16,16 @@ html[data-theme] {
   --color-indigo-200: color-mix(in srgb, var(--theme-surface) 70%, var(--theme-accent));
   --color-indigo-600: var(--theme-accent);
   --color-indigo-700: color-mix(in srgb, var(--theme-accent) 86%, black);
-  --color-indigo-900: color-mix(in srgb, var(--theme-background) 60%, var(--theme-accent));
-  --color-indigo-950: color-mix(in srgb, var(--theme-background) 82%, var(--theme-accent));
+  --color-indigo-900: color-mix(
+    in srgb,
+    var(--theme-background) 60%,
+    var(--theme-accent)
+  );
+  --color-indigo-950: color-mix(
+    in srgb,
+    var(--theme-background) 82%,
+    var(--theme-accent)
+  );
   --color-violet-500: var(--theme-accent);
   --color-violet-600: var(--theme-accent);
   background-color: var(--theme-background);
@@ -25,6 +39,7 @@ html.dark[data-theme] {
 
 body {
   margin: 0;
+  min-width: 0;
   font-family:
     system-ui,
     -apple-system,
@@ -33,4 +48,41 @@ body {
     sans-serif;
   background-color: var(--theme-background, #ffffff);
   color: var(--theme-text, #0f172a);
+  overflow-wrap: break-word;
+}
+
+#root {
+  min-width: 0;
+  min-height: 100vh;
+}
+
+img,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  .theme-menu-panel {
+    position: fixed;
+    inset: 4rem 0.5rem auto;
+    width: auto;
+    max-height: calc(100dvh - 5rem);
+    overflow-y: auto;
+  }
+
+  .notification-panel {
+    position: fixed;
+    inset: 5rem 0.5rem auto;
+    width: auto;
+    margin-top: 0;
+  }
 }

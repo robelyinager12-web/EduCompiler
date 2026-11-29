@@ -10,7 +10,7 @@ interface Props {
 }
 
 const item =
-  "w-full truncate rounded-lg px-3 py-1.5 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-700";
+  "min-h-11 w-full truncate rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-700";
 
 export default function WorkspaceLeftPanel({
   examples,

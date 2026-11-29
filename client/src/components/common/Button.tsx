@@ -12,7 +12,7 @@ export default function Button({ variant = "primary", className = "", ...props }
 
   return (
     <button
-      className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 ${styles} ${className}`}
+      className={`min-h-11 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 ${styles} ${className}`}
       {...props}
     />
   );

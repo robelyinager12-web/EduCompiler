@@ -30,9 +30,9 @@ export default function SavedProgramsPage() {
   }
 
   return (
-    <div className="space-y-4 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Saved programs</h1>
+    <div className="min-w-0 space-y-4 p-4 sm:p-6">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <h1 className="break-words text-2xl leading-tight font-bold">Saved programs</h1>
         <Link
           to="/app/compiler"
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
@@ -43,7 +43,11 @@ export default function SavedProgramsPage() {
 
       {actionError && <ErrorMessage message={actionError} />}
 
-      <PageState loading={programs.loading} error={programs.error} onRetry={programs.reload}>
+      <PageState
+        loading={programs.loading}
+        error={programs.error}
+        onRetry={programs.reload}
+      >
         {(programs.data ?? []).length === 0 ? (
           <Card>
             <p className="text-slate-600 dark:text-slate-300">

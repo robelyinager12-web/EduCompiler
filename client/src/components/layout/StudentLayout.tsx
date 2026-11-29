@@ -1,4 +1,12 @@
-import { BookOpen, Code, FolderOpen, History, LayoutDashboard, ListChecks, User } from "lucide-react";
+import {
+  BookOpen,
+  Code,
+  FolderOpen,
+  History,
+  LayoutDashboard,
+  ListChecks,
+  User,
+} from "lucide-react";
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
@@ -29,8 +37,11 @@ export default function StudentLayout() {
         onClose={() => setMenuOpen(false)}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar title={isTeacher ? "Teacher area" : "Student area"} onMenuClick={() => setMenuOpen(true)} />
-        <main className="flex-1">
+        <Topbar
+          title={isTeacher ? "Teacher area" : "Student area"}
+          onMenuClick={() => setMenuOpen(true)}
+        />
+        <main className="min-w-0 flex-1">
           <Outlet />
         </main>
       </div>

@@ -20,10 +20,14 @@ export default function AdminDashboardPage() {
   const s = stats.data;
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="min-w-0 space-y-6 p-4 sm:p-6">
       <div>
-        <h1 className="text-2xl font-bold">Welcome, {user?.name}</h1>
-        <p className="text-slate-600 dark:text-slate-300">System overview and content management.</p>
+        <h1 className="break-words text-2xl leading-tight font-bold">
+          Welcome, {user?.name}
+        </h1>
+        <p className="text-slate-600 dark:text-slate-300">
+          System overview and content management.
+        </p>
       </div>
 
       <PageState loading={stats.loading} error={stats.error} onRetry={stats.reload}>

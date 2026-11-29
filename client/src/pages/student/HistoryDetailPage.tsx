@@ -15,7 +15,7 @@ export default function HistoryDetailPage() {
   const details = data?.errors;
 
   return (
-    <div className="space-y-4 p-6">
+    <div className="min-w-0 space-y-4 p-4 sm:p-6">
       <Link to="/app/history" className="text-sm text-indigo-600 hover:underline">
         Back to history
       </Link>
@@ -58,8 +58,10 @@ export default function HistoryDetailPage() {
                 <ul className="space-y-2 text-sm">
                   {[...details.errors, ...details.warnings].map((d, i) => (
                     <li key={i} className="flex gap-2">
-                      <Badge tone={d.severity === "error" ? "red" : "amber"}>{d.phase}</Badge>
-                      <span>
+                      <Badge tone={d.severity === "error" ? "red" : "amber"}>
+                        {d.phase}
+                      </Badge>
+                      <span className="min-w-0 break-words">
                         Line {d.line}:{d.column} {d.message}
                       </span>
                     </li>

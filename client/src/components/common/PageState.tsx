@@ -14,14 +14,14 @@ interface Props {
 export default function PageState({ loading, error, onRetry, children }: Props) {
   if (loading) {
     return (
-      <div className="p-6">
+      <div className="min-w-0 p-4 sm:p-6">
         <Loader />
       </div>
     );
   }
   if (error) {
     return (
-      <div className="space-y-3 p-6">
+      <div className="min-w-0 space-y-3 p-4 sm:p-6">
         <ErrorMessage message={error} />
         {onRetry && (
           <Button variant="secondary" onClick={onRetry}>

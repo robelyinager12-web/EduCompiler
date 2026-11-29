@@ -39,7 +39,7 @@ export default function ProfileMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Open profile menu"
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
       >
         {initial}
       </button>
@@ -51,9 +51,15 @@ export default function ProfileMenu() {
         >
           <div className="border-b border-slate-200 px-3 py-2 dark:border-slate-700">
             <p className="truncate text-sm font-semibold">{user.name}</p>
-            <p className="truncate text-xs text-slate-500 dark:text-slate-400">{user.email}</p>
+            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+              {user.email}
+            </p>
             <p className="mt-1 text-xs uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
-              {user.role === "ADMIN" ? "Administrator" : user.role === "TEACHER" ? "Teacher" : "Student"}
+              {user.role === "ADMIN"
+                ? "Administrator"
+                : user.role === "TEACHER"
+                  ? "Teacher"
+                  : "Student"}
             </p>
           </div>
 
@@ -62,7 +68,7 @@ export default function ProfileMenu() {
               to="/app/profile"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-700"
+              className="mt-1 flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-700"
             >
               <UserIcon size={16} /> Profile
             </Link>
@@ -75,7 +81,7 @@ export default function ProfileMenu() {
               logout();
               navigate("/login");
             }}
-            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-700"
+            className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-slate-700"
           >
             <LogOut size={16} /> Log out
           </button>

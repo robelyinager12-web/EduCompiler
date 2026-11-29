@@ -22,7 +22,10 @@ import {
   markNotificationRead,
 } from "../../services/notificationService";
 import { getErrorMessage } from "../../services/api";
-import type { NotificationCategory, NotificationItem } from "../../types/notification.types";
+import type {
+  NotificationCategory,
+  NotificationItem,
+} from "../../types/notification.types";
 
 const categoryDetails: Record<
   NotificationCategory,
@@ -166,7 +169,9 @@ export default function NotificationCenter() {
     setError(null);
     try {
       await deleteNotification(notification.id);
-      setNotifications((current) => current.filter((item) => item.id !== notification.id));
+      setNotifications((current) =>
+        current.filter((item) => item.id !== notification.id),
+      );
       if (!notification.readAt) setUnreadCount((count) => Math.max(0, count - 1));
     } catch (requestError) {
       setError(getErrorMessage(requestError));
@@ -203,12 +208,14 @@ export default function NotificationCenter() {
       <button
         ref={buttonRef}
         type="button"
-        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+        aria-label={
+          unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"
+        }
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="notification-panel"
         onClick={() => setOpen((value) => !value)}
-        className="relative grid h-10 w-10 place-items-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
+        className="relative grid h-11 w-11 place-items-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
       >
         <Bell size={20} aria-hidden="true" />
         {unreadCount > 0 && (
@@ -223,7 +230,7 @@ export default function NotificationCenter() {
           id="notification-panel"
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-0 top-full z-50 mt-2 flex max-h-[min(34rem,calc(100vh-5rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800"
+          className="notification-panel absolute right-0 top-full z-50 mt-2 flex max-h-[min(34rem,calc(100vh-5rem))] w-[min(24rem,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-800"
         >
           <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-700">
             <div>
@@ -240,7 +247,7 @@ export default function NotificationCenter() {
                   setLoading(true);
                   setReloadKey((key) => key + 1);
                 }}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-700"
+                className="grid min-h-11 min-w-11 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-indigo-600 dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 <RefreshCw size={16} aria-hidden="true" />
               </button>
@@ -261,14 +268,20 @@ export default function NotificationCenter() {
           </div>
 
           {error && (
-            <div role="alert" className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+            <div
+              role="alert"
+              className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+            >
               {error}
             </div>
           )}
 
           <div className="min-h-36 overflow-y-auto overscroll-contain">
             {loading ? (
-              <div role="status" className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-slate-500 dark:text-slate-400">
+              <div
+                role="status"
+                className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-slate-500 dark:text-slate-400"
+              >
                 <RefreshCw size={16} className="animate-spin" aria-hidden="true" />
                 Loading notifications...
               </div>
@@ -295,7 +308,9 @@ export default function NotificationCenter() {
                       }`}
                     >
                       <div className="flex gap-3 px-4 py-3">
-                        <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full ${details.color}`}>
+                        <span
+                          className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full ${details.color}`}
+                        >
                           <CategoryIcon size={17} aria-hidden="true" />
                         </span>
                         <div className="min-w-0 flex-1">
@@ -305,9 +320,14 @@ export default function NotificationCenter() {
                             className="block w-full text-left focus-visible:outline-2 focus-visible:outline-indigo-600"
                           >
                             <span className="flex items-center gap-1.5">
-                              <span className="truncate text-sm font-semibold">{notification.title}</span>
+                              <span className="truncate text-sm font-semibold">
+                                {notification.title}
+                              </span>
                               {!notification.readAt && (
-                                <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-600" aria-label="Unread" />
+                                <span
+                                  className="h-2 w-2 shrink-0 rounded-full bg-indigo-600"
+                                  aria-label="Unread"
+                                />
                               )}
                             </span>
                             <span className="mt-1 block text-left text-xs leading-5 text-slate-600 dark:text-slate-300">
@@ -325,7 +345,7 @@ export default function NotificationCenter() {
                                   aria-label={`Mark ${notification.title} as read`}
                                   disabled={busyId === notification.id}
                                   onClick={() => void handleMarkRead(notification)}
-                                  className="rounded-md p-1.5 text-slate-500 hover:bg-white hover:text-indigo-700 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-700"
+                                  className="grid min-h-11 min-w-11 place-items-center rounded-md text-slate-500 hover:bg-white hover:text-indigo-700 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-700"
                                 >
                                   <Check size={15} aria-hidden="true" />
                                 </button>

@@ -1,4 +1,11 @@
-import { Activity, BellRing, BookOpen, LayoutDashboard, ListChecks, Users } from "lucide-react";
+import {
+  Activity,
+  BellRing,
+  BookOpen,
+  LayoutDashboard,
+  ListChecks,
+  Users,
+} from "lucide-react";
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar, { type SidebarLink } from "./Sidebar";
@@ -26,7 +33,7 @@ export default function AdminLayout() {
       />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar title="Admin area" onMenuClick={() => setMenuOpen(true)} />
-        <main className="flex-1">
+        <main className="min-w-0 flex-1">
           <Outlet />
         </main>
       </div>

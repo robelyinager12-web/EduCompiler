@@ -34,7 +34,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-6">
+    <main className="mx-auto min-w-0 max-w-md p-4 sm:p-6">
       <Card title="Log in to EduCompiler" className="mt-10">
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {error && <ErrorMessage message={error} />}
@@ -54,7 +54,11 @@ export default function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <Button type="submit" disabled={submitting || !email || !password} className="w-full">
+          <Button
+            type="submit"
+            disabled={submitting || !email || !password}
+            className="w-full"
+          >
             {submitting ? "Logging in..." : "Log in"}
           </Button>
         </form>

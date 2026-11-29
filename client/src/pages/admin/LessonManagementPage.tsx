@@ -44,7 +44,11 @@ function LessonEditor({ id, onDone, onCancel }: EditorProps) {
   }
 
   return (
-    <PageState loading={existing.loading} error={existing.error} onRetry={existing.reload}>
+    <PageState
+      loading={existing.loading}
+      error={existing.error}
+      onRetry={existing.reload}
+    >
       <Card title={id ? "Edit lesson" : "New lesson"}>
         <LessonForm
           initial={existing.data}
@@ -65,7 +69,11 @@ export default function LessonManagementPage() {
   const [actionError, setActionError] = useState<string | null>(null);
 
   async function handleDelete(id: string, title: string) {
-    if (!window.confirm(`Delete the lesson "${title}"? Students' completion records for it are removed too.`)) {
+    if (
+      !window.confirm(
+        `Delete the lesson "${title}"? Students' completion records for it are removed too.`,
+      )
+    ) {
       return;
     }
     setActionError(null);
@@ -82,7 +90,7 @@ export default function LessonManagementPage() {
 
   if (mode.kind === "form") {
     return (
-      <div className="p-6">
+      <div className="min-w-0 p-4 sm:p-6">
         <LessonEditor
           key={mode.id ?? "new"}
           id={mode.id}
@@ -97,10 +105,15 @@ export default function LessonManagementPage() {
   }
 
   return (
-    <div className="space-y-4 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Lesson management</h1>
-        <Button onClick={() => setMode({ kind: "form", id: null })} className="flex items-center gap-1.5">
+    <div className="min-w-0 space-y-4 p-4 sm:p-6">
+      <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <h1 className="break-words text-2xl leading-tight font-bold">
+          Lesson management
+        </h1>
+        <Button
+          onClick={() => setMode({ kind: "form", id: null })}
+          className="flex items-center gap-1.5"
+        >
           <Plus size={16} /> New lesson
         </Button>
       </div>
@@ -109,7 +122,9 @@ export default function LessonManagementPage() {
       <PageState loading={lessons.loading} error={lessons.error} onRetry={lessons.reload}>
         {(lessons.data ?? []).length === 0 ? (
           <Card>
-            <p className="text-slate-600 dark:text-slate-300">No lessons yet. Create the first one.</p>
+            <p className="text-slate-600 dark:text-slate-300">
+              No lessons yet. Create the first one.
+            </p>
           </Card>
         ) : (
           <ul className="space-y-3">
