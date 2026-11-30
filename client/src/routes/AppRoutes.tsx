@@ -11,6 +11,7 @@ import StudentManagementPage from "../pages/admin/StudentManagementPage";
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
 import NotFoundPage from "../pages/NotFoundPage";
+import NotificationPage from "../pages/notifications/NotificationPage";
 import AboutPage from "../pages/public/AboutPage";
 import FeaturesPage from "../pages/public/FeaturesPage";
 import LandingPage from "../pages/public/LandingPage";
@@ -46,6 +47,7 @@ export default function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route path="/app" element={<StudentLayout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="notifications" element={<NotificationPage />} />
           <Route path="compiler" element={<CompilerWorkspacePage />} />
           <Route path="lessons" element={<LessonsPage />} />
           <Route path="lessons/:id" element={<LessonDetailPage />} />
@@ -62,6 +64,7 @@ export default function AppRoutes() {
       <Route element={<AdminRoute />}>
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminDashboardPage />} />
+          <Route path="inbox" element={<NotificationPage />} />
           <Route path="students" element={<StudentManagementPage />} />
           <Route path="notifications" element={<AdminNotificationsPage />} />
           <Route path="lessons" element={<LessonManagementPage />} />

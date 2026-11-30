@@ -29,22 +29,46 @@ are scoped to the authenticated user; an ID belonging to another user returns 40
 
 | Method | Path | Description |
 |---|---|---|
-| GET | /notifications | Latest 30 notifications and total unread count |
+| GET | /notifications?page=1&limit=20&filter=all | Paginated notifications and unread count |
+| GET | /notifications/unread-count | Current user's unread count |
 | PATCH | /notifications/:id/read | Mark one owned notification as read |
 | PATCH | /notifications/read-all | Mark all owned notifications as read |
 | DELETE | /notifications/:id | Delete one owned notification |
+| DELETE | /notifications | Delete all notifications belonging to the current user |
 | POST | /admin/notifications | Admin-only role-targeted announcement or important message |
+
+`page` starts at 1, `limit` is between 1 and 50 (default 20), and `filter` is `all`, `unread`, or
+`read` (default `all`). A list response includes `notifications`, `unreadCount`, `total`, `page`,
+`limit`, and `hasMore`. Each notification includes its category, optional actor/entity metadata,
+optional internal `href`, `readAt`, and `createdAt`. Opening the bell does not mark notifications
+as read.
 
 The admin broadcast body is `{ "title", "message", "category", "audience", "href?" }`.
 `category` is `ANNOUNCEMENT` or `IMPORTANT`; `audience` is `ALL`, `STUDENT`, `TEACHER`, or
 `ADMIN`. Optional `href` must be an internal path beginning with `/`.
 
 The Socket.IO endpoint runs on the API origin. Connect with `auth: { token }` and listen for
-`notifications:changed`; the event contains no notification data, so clients reload their own
-authorized list through `GET /notifications`. Invalid or expired tokens cannot join user rooms.
-Course lesson changes notify students and teachers. New registrations and successful lesson or
-exercise completions notify administrators; a successful exercise submission also notifies the
-submitting user. The notification bell shows each user's unread count.
+`notifications:changed`; the event contains only a change type (`new` or `updated`), so clients
+reload their own authorized list through `GET /notifications`. Invalid or expired tokens cannot
+join user rooms. Admin lesson and exercise changes notify students and teachers. New registrations
+and successful lesson completions notify administrators. Exercise submissions notify
+administrators, and successful submissions also notify the submitting student. Role changes notify
+the affected user. Admin broadcasts can target any supported audience. Repeated lesson completion
+and entity-change events are protected by database idempotency keys.
+
+## Database setup
+
+The global notification migration adds notification categories, actor/entity metadata, idempotency
+keys, and indexes. From `server`, apply migrations before starting the updated API:
+
+```sh
+npm run prisma:deploy
+npx prisma generate
+```
+
+`DIRECT_URL` must be set to the direct (non-pooled) PostgreSQL connection for migrations;
+`DATABASE_URL` remains the application connection. No new environment variables are required.
+`npm run dev` and `npm start` generate Prisma Client automatically but do not apply migrations.
 
 Teachers are assigned by an administrator; public registration always creates a student.
 `GET /admin/users`, `PATCH /admin/users/:id/role` (`{ "role": "STUDENT" | "TEACHER" }`), and

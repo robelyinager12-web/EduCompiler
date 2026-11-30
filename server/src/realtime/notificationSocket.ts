@@ -5,6 +5,7 @@ import { corsOptions } from "../config/cors";
 import { verifyToken } from "../utils/jwt";
 
 let notificationIo: Server | null = null;
+export type NotificationChangeType = "new" | "updated";
 
 function userRoom(userId: string): string {
   return `user:${userId}`;
@@ -57,8 +58,11 @@ export function initializeNotificationSocket(httpServer: HttpServer): Server {
   return io;
 }
 
-export function publishNotificationChanges(userIds: readonly string[]): void {
+export function publishNotificationChanges(
+  userIds: readonly string[],
+  type: NotificationChangeType = "updated",
+): void {
   if (!notificationIo || userIds.length === 0) return;
   const rooms = [...new Set(userIds)].map(userRoom);
-  notificationIo.to(rooms).emit("notifications:changed");
+  notificationIo.to(rooms).emit("notifications:changed", { type });
 }

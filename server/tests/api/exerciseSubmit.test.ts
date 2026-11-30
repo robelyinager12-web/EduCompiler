@@ -48,9 +48,10 @@ describe("exercise submission checking", () => {
       passed: true,
       conceptChecked: true,
     });
-    expect(db.notification.create).toHaveBeenCalledWith(
+    expect(db.notification.createMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ userId: "u1", category: "ACTIVITY" }),
+        data: [expect.objectContaining({ userId: "u1", category: "EXERCISE" })],
+        skipDuplicates: true,
       }),
     );
   });
@@ -67,16 +68,19 @@ describe("exercise submission checking", () => {
       .send({ sourceCode: "int a = 1;" });
 
     expect(res.status).toBe(201);
-    expect(db.notification.createMany).toHaveBeenCalledWith({
-      data: [
-        expect.objectContaining({
-          userId: "admin1",
-          title: "Learner completed an exercise",
-          message: 'A learner completed "Integer assignment".',
-          category: "ACTIVITY",
-        }),
-      ],
-    });
+    expect(db.notification.createMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: [
+          expect.objectContaining({
+            userId: "admin1",
+            title: "Exercise completed",
+            message: 'A learner completed "Integer assignment" successfully.',
+            category: "SUBMISSION",
+          }),
+        ],
+        skipDuplicates: true,
+      }),
+    );
   });
 
   it("records a failure with feedback for a wrong solution", async () => {

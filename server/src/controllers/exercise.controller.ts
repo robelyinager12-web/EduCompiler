@@ -37,14 +37,24 @@ export const adminGetExerciseById = asyncHandler(async (req, res) => {
 });
 
 export const adminCreateExerciseHandler = asyncHandler(async (req, res) => {
-  res.status(201).json({ success: true, data: await adminCreateExercise(req.body as ExerciseInput) });
+  res.status(201).json({
+    success: true,
+    data: await adminCreateExercise(req.body as ExerciseInput, currentUser(req).id),
+  });
 });
 
 export const adminUpdateExerciseHandler = asyncHandler(async (req, res) => {
-  const exercise = await adminUpdateExercise(String(req.params.id), req.body as ExerciseInput);
+  const exercise = await adminUpdateExercise(
+    String(req.params.id),
+    req.body as ExerciseInput,
+    currentUser(req).id,
+  );
   res.json({ success: true, data: exercise });
 });
 
 export const adminDeleteExerciseHandler = asyncHandler(async (req, res) => {
-  res.json({ success: true, data: await adminDeleteExercise(String(req.params.id)) });
+  res.json({
+    success: true,
+    data: await adminDeleteExercise(String(req.params.id), currentUser(req).id),
+  });
 });

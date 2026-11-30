@@ -2,15 +2,25 @@ import { io } from "socket.io-client";
 import type { ApiResponse } from "../types/auth.types";
 import type {
   NotificationBroadcast,
+  NotificationFilter,
   NotificationItem,
   NotificationList,
 } from "../types/notification.types";
 import { TOKEN_KEY } from "../utils/constants";
 import { api } from "./api";
 
-export async function fetchNotifications(): Promise<NotificationList> {
-  const res = await api.get<ApiResponse<NotificationList>>("/notifications");
+export async function fetchNotifications(
+  query: { page?: number; limit?: number; filter?: NotificationFilter } = {},
+): Promise<NotificationList> {
+  const res = await api.get<ApiResponse<NotificationList>>("/notifications", {
+    params: { page: 1, limit: 20, filter: "all", ...query },
+  });
   return res.data.data;
+}
+
+export async function fetchUnreadNotificationCount(): Promise<number> {
+  const res = await api.get<ApiResponse<{ unreadCount: number }>>("/notifications/unread-count");
+  return res.data.data.unreadCount;
 }
 
 export async function markNotificationRead(id: string): Promise<NotificationItem> {
@@ -25,6 +35,11 @@ export async function markAllNotificationsRead(): Promise<number> {
 
 export async function deleteNotification(id: string): Promise<void> {
   await api.delete(`/notifications/${encodeURIComponent(id)}`);
+}
+
+export async function deleteAllNotifications(): Promise<number> {
+  const res = await api.delete<ApiResponse<{ deletedCount: number }>>("/notifications");
+  return res.data.data.deletedCount;
 }
 
 export async function createNotificationBroadcast(input: NotificationBroadcast): Promise<number> {

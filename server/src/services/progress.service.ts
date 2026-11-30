@@ -47,15 +47,19 @@ export async function completeLesson(userId: string, lessonId: string) {
       return createRoleNotificationsInTransaction(tx, ["ADMIN"], {
         title: "Learner completed a lesson",
         message: `A learner completed "${lesson.title}".`,
-        category: "ACTIVITY",
+        category: "LESSON",
         href: "/admin",
+        actorId: userId,
+        entityType: "LESSON",
+        entityId: lesson.id,
+        idempotencyKey: `lesson-completed:${userId}:${lessonId}`,
       });
     });
   } catch (error) {
     if (!isPrismaCode(error, "P2002")) throw error;
     adminIds = [];
   }
-  publishNotificationChanges(adminIds);
+  publishNotificationChanges(adminIds, "new");
   return { lessonId, completed: true };
 }
 

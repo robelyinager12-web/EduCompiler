@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { NotificationCategory, Prisma, Role } from "@prisma/client";
 import { prisma } from "../config/prisma";
 import { publishNotificationChanges } from "../realtime/notificationSocket";
@@ -8,22 +9,38 @@ export interface NotificationInput {
   message: string;
   category: NotificationCategory;
   href?: string;
+  actorId?: string;
+  entityType?: string;
+  entityId?: string;
+  idempotencyKey?: string;
+}
+
+export interface NotificationListOptions {
+  page: number;
+  limit: number;
+  filter: "all" | "unread" | "read";
 }
 
 export async function createNotificationInTransaction(
   tx: Prisma.TransactionClient,
   userId: string,
   input: NotificationInput,
-): Promise<void> {
-  await tx.notification.create({
-    data: {
+): Promise<boolean> {
+  const result = await tx.notification.createMany({
+    data: [{
       userId,
       title: input.title,
       message: input.message,
       category: input.category,
       href: input.href,
-    },
+      actorId: input.actorId,
+      entityType: input.entityType,
+      entityId: input.entityId,
+      idempotencyKey: input.idempotencyKey,
+    }],
+    skipDuplicates: true,
   });
+  return result.count > 0;
 }
 
 export async function createRoleNotificationsInTransaction(
@@ -50,28 +67,47 @@ export async function createNotificationsForUsersInTransaction(
   input: NotificationInput,
 ): Promise<string[]> {
   if (userIds.length === 0) return [];
-  await tx.notification.createMany({
+  const result = await tx.notification.createMany({
     data: userIds.map((userId) => ({
       userId,
       title: input.title,
       message: input.message,
       category: input.category,
       href: input.href,
+      actorId: input.actorId,
+      entityType: input.entityType,
+      entityId: input.entityId,
+      idempotencyKey: input.idempotencyKey,
     })),
+    skipDuplicates: true,
   });
-  return userIds;
+  return result.count > 0 ? userIds : [];
 }
 
-export async function listNotifications(userId: string, limit = 30) {
-  const [notifications, unreadCount] = await Promise.all([
+export async function listNotifications(
+  userId: string,
+  { page, limit, filter }: NotificationListOptions,
+) {
+  const where: Prisma.NotificationWhereInput = {
+    userId,
+    ...(filter === "unread" ? { readAt: null } : {}),
+    ...(filter === "read" ? { readAt: { not: null } } : {}),
+  };
+  const [notifications, total, unreadCount] = await Promise.all([
     prisma.notification.findMany({
-      where: { userId },
+      where,
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * limit,
       take: limit,
     }),
+    prisma.notification.count({ where }),
     prisma.notification.count({ where: { userId, readAt: null } }),
   ]);
-  return { notifications, unreadCount };
+  return { notifications, unreadCount, total, page, limit, hasMore: page * limit < total };
+}
+
+export function getUnreadNotificationCount(userId: string): Promise<number> {
+  return prisma.notification.count({ where: { userId, readAt: null } });
 }
 
 export async function markNotificationRead(userId: string, notificationId: string) {
@@ -105,9 +141,16 @@ export async function deleteNotification(userId: string, notificationId: string)
   return { id: notificationId };
 }
 
+export async function deleteAllNotifications(userId: string) {
+  const result = await prisma.notification.deleteMany({ where: { userId } });
+  if (result.count > 0) publishNotificationChanges([userId], "updated");
+  return { deletedCount: result.count };
+}
+
 export async function broadcastNotification(
   audience: Role | "ALL",
   input: NotificationInput,
+  actorId?: string,
 ): Promise<number> {
   const userIds = await prisma.$transaction(async (tx) => {
     const users = await tx.user.findMany({
@@ -118,9 +161,14 @@ export async function broadcastNotification(
     return createNotificationsForUsersInTransaction(
       tx,
       users.map(({ id }) => id),
-      input,
+      {
+        ...input,
+        actorId,
+        entityType: "ANNOUNCEMENT",
+        idempotencyKey: `announcement:${randomUUID()}`,
+      },
     );
   });
-  publishNotificationChanges(userIds);
+  publishNotificationChanges(userIds, "new");
   return userIds.length;
 }

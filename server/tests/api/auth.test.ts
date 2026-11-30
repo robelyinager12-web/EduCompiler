@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import jwt from "jsonwebtoken";
 import request from "supertest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
   user: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn() },
@@ -13,6 +13,7 @@ vi.mock("../../src/config/prisma", () => ({ prisma: db }));
 import app from "../../src/app";
 import { signToken } from "../../src/utils/jwt";
 import { hashPassword } from "../../src/utils/password";
+import { login } from "../../src/services/auth.service";
 
 const student = { id: "u1", name: "Abel", email: "abel@example.com", role: "STUDENT" };
 
@@ -21,6 +22,10 @@ beforeEach(() => {
   db.user.findMany.mockResolvedValue([{ id: "admin1" }]);
   db.notification.createMany.mockResolvedValue({ count: 1 });
   db.$transaction.mockImplementation((callback) => callback(db));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("POST /api/auth/register", () => {
@@ -46,9 +51,10 @@ describe("POST /api/auth/register", () => {
         expect.objectContaining({
           userId: "admin1",
           title: "New learner registered",
-          category: "ACTIVITY",
+          category: "USER",
         }),
       ],
+      skipDuplicates: true,
     });
   });
 
@@ -73,6 +79,19 @@ describe("POST /api/auth/register", () => {
 });
 
 describe("POST /api/auth/login", () => {
+  it("retries a transient database connection failure before checking credentials", async () => {
+    vi.useFakeTimers();
+    db.user.findUnique
+      .mockRejectedValueOnce(new Error("Can't reach database server"))
+      .mockResolvedValue(null);
+
+    const loginAttempt = login({ email: "nobody@example.com", password: "password123" });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    await expect(loginAttempt).rejects.toMatchObject({ statusCode: 401 });
+    expect(db.user.findUnique).toHaveBeenCalledTimes(2);
+  });
+
   it("logs in with the right password", async () => {
     db.user.findUnique.mockResolvedValue({
       ...student,

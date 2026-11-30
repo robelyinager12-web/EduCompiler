@@ -70,25 +70,37 @@ export async function submitExercise(userId: string, exerciseId: string, sourceC
       data: { userId, exerciseId, sourceCode, result: toJson(result) },
       select: { id: true, exerciseId: true, result: true, submittedAt: true },
     });
-    const notify = check?.passed === true;
-    let adminIds: string[] = [];
-    if (notify) {
+    const passed = check?.passed === true;
+    if (passed) {
       await createNotificationInTransaction(tx, userId, {
         title: "Exercise completed",
         message: `You completed "${exercise.title}" successfully.`,
-        category: "ACTIVITY",
+        category: "EXERCISE",
         href: `/app/exercises/${exerciseId}`,
-      });
-      adminIds = await createRoleNotificationsInTransaction(tx, ["ADMIN"], {
-        title: "Learner completed an exercise",
-        message: `A learner completed "${exercise.title}".`,
-        category: "ACTIVITY",
-        href: "/admin",
+        actorId: userId,
+        entityType: "EXERCISE",
+        entityId: exerciseId,
+        idempotencyKey: `exercise-completed:${submission.id}`,
       });
     }
-    return { submission, notify, adminIds };
+    const adminIds = await createRoleNotificationsInTransaction(tx, ["ADMIN"], {
+      title: passed ? "Exercise completed" : "Exercise submission received",
+      message: passed
+        ? `A learner completed "${exercise.title}" successfully.`
+        : `A learner submitted a solution for "${exercise.title}".`,
+      category: "SUBMISSION",
+      href: "/admin/exercises",
+      actorId: userId,
+      entityType: "SUBMISSION",
+      entityId: submission.id,
+      idempotencyKey: `exercise-submitted:${submission.id}`,
+    });
+    return { submission, passed, adminIds };
   });
-  if (saved.notify) publishNotificationChanges([userId, ...saved.adminIds]);
+  publishNotificationChanges(
+    saved.passed ? [userId, ...saved.adminIds] : saved.adminIds,
+    "new",
+  );
   return saved.submission;
 }
 
@@ -104,25 +116,69 @@ export async function adminGetExercise(id: string) {
   return exercise;
 }
 
-export function adminCreateExercise(data: ExerciseInput) {
-  return prisma.exercise.create({ data });
+export async function adminCreateExercise(data: ExerciseInput, actorId?: string) {
+  const { exercise, userIds } = await prisma.$transaction(async (tx) => {
+    const exercise = await tx.exercise.create({ data });
+    const userIds = await createRoleNotificationsInTransaction(tx, ["STUDENT", "TEACHER"], {
+      title: "New exercise available",
+      message: `Exercise "${exercise.title}" is now available.`,
+      category: "EXERCISE",
+      href: `/app/exercises/${exercise.id}`,
+      actorId,
+      entityType: "EXERCISE",
+      entityId: exercise.id,
+      idempotencyKey: `exercise-created:${exercise.id}`,
+    });
+    return { exercise, userIds };
+  });
+  publishNotificationChanges(userIds, "new");
+  return exercise;
 }
 
-export async function adminUpdateExercise(id: string, data: ExerciseInput) {
+export async function adminUpdateExercise(id: string, data: ExerciseInput, actorId?: string) {
   try {
-    return await prisma.exercise.update({ where: { id }, data });
+    const { exercise, userIds } = await prisma.$transaction(async (tx) => {
+      const exercise = await tx.exercise.update({ where: { id }, data });
+      const userIds = await createRoleNotificationsInTransaction(tx, ["STUDENT", "TEACHER"], {
+        title: "Exercise updated",
+        message: `Exercise "${exercise.title}" has been updated.`,
+        category: "EXERCISE",
+        href: `/app/exercises/${exercise.id}`,
+        actorId,
+        entityType: "EXERCISE",
+        entityId: exercise.id,
+        idempotencyKey: `exercise-updated:${exercise.id}:${exercise.updatedAt.toISOString()}`,
+      });
+      return { exercise, userIds };
+    });
+    publishNotificationChanges(userIds, "new");
+    return exercise;
   } catch (error) {
     if (isPrismaCode(error, "P2025")) throw new ApiError(404, "Exercise not found.");
     throw error;
   }
 }
 
-export async function adminDeleteExercise(id: string) {
-  try {
-    await prisma.exercise.delete({ where: { id } });
-    return { id };
-  } catch (error) {
-    if (isPrismaCode(error, "P2025")) throw new ApiError(404, "Exercise not found.");
-    throw error;
-  }
+export async function adminDeleteExercise(id: string, actorId?: string) {
+  const userIds = await prisma.$transaction(async (tx) => {
+    const exercise = await tx.exercise.findUnique({
+      where: { id },
+      select: { id: true, title: true },
+    });
+    if (!exercise) throw new ApiError(404, "Exercise not found.");
+    const userIds = await createRoleNotificationsInTransaction(tx, ["STUDENT", "TEACHER"], {
+      title: "Exercise removed",
+      message: `Exercise "${exercise.title}" is no longer available.`,
+      category: "EXERCISE",
+      href: "/app/exercises",
+      actorId,
+      entityType: "EXERCISE",
+      entityId: exercise.id,
+      idempotencyKey: `exercise-deleted:${exercise.id}`,
+    });
+    await tx.exercise.delete({ where: { id } });
+    return userIds;
+  });
+  publishNotificationChanges(userIds, "new");
+  return { id };
 }

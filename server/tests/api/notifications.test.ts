@@ -51,11 +51,49 @@ describe("notification ownership", () => {
     expect(response.body.data).toMatchObject({
       notifications: [{ id: "n1", userId: "student-1" }],
       unreadCount: 1,
+      total: 1,
+      page: 1,
+      limit: 20,
+      hasMore: false,
     });
     expect(db.notification.findMany.mock.calls[0][0].where).toEqual({ userId: "student-1" });
-    expect(db.notification.count.mock.calls[0][0].where).toEqual({
+    expect(db.notification.findMany.mock.calls[0][0]).toMatchObject({
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: 0,
+      take: 20,
+    });
+    expect(db.notification.count.mock.calls.map(([arg]) => arg.where)).toContainEqual({
       userId: "student-1",
       readAt: null,
+    });
+  });
+
+  it("filters and paginates only the authenticated user's notifications", async () => {
+    db.notification.findMany.mockResolvedValue([]);
+    db.notification.count.mockResolvedValue(0);
+
+    const response = await request(app)
+      .get("/api/notifications?page=2&limit=10&filter=unread")
+      .set(asRole("STUDENT"));
+
+    expect(response.status).toBe(200);
+    expect(db.notification.findMany.mock.calls[0][0]).toMatchObject({
+      where: { userId: "student-1", readAt: null },
+      skip: 10,
+      take: 10,
+    });
+  });
+
+  it("returns an unread count for the authenticated user", async () => {
+    db.notification.count.mockResolvedValue(4);
+    const response = await request(app)
+      .get("/api/notifications/unread-count")
+      .set(asRole("STUDENT"));
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual({ unreadCount: 4 });
+    expect(db.notification.count).toHaveBeenCalledWith({
+      where: { userId: "student-1", readAt: null },
     });
   });
 
@@ -126,6 +164,19 @@ describe("notification ownership", () => {
     });
   });
 
+  it("deletes all and only the authenticated user's notifications", async () => {
+    db.notification.deleteMany.mockResolvedValue({ count: 2 });
+    const response = await request(app)
+      .delete("/api/notifications")
+      .set(asRole("STUDENT"));
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual({ deletedCount: 2 });
+    expect(db.notification.deleteMany).toHaveBeenCalledWith({
+      where: { userId: "student-1" },
+    });
+  });
+
   it("marks all notifications read only for the authenticated user", async () => {
     db.notification.updateMany.mockResolvedValue({ count: 3 });
 
@@ -174,6 +225,7 @@ describe("admin notification broadcasts", () => {
     expect(response.body.data.sentCount).toBe(2);
     expect(db.user.findMany.mock.calls[0][0].where).toEqual({ role: "TEACHER" });
     expect(db.notification.createMany.mock.calls[0][0].data).toHaveLength(2);
+    expect(db.notification.createMany.mock.calls[0][0].skipDuplicates).toBe(true);
   });
 
   it("rejects external links", async () => {

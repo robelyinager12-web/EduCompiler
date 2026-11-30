@@ -5,10 +5,20 @@ export type NotificationCategory =
   | "ANNOUNCEMENT"
   | "ACTIVITY"
   | "COURSE_UPDATE"
-  | "IMPORTANT";
+  | "IMPORTANT"
+  | "LESSON"
+  | "EXERCISE"
+  | "SUBMISSION"
+  | "USER"
+  | "SECURITY";
+
+export type NotificationFilter = "all" | "unread" | "read";
 
 export interface NotificationItem {
   id: string;
+  actorId: string | null;
+  entityType: string | null;
+  entityId: string | null;
   title: string;
   message: string;
   category: NotificationCategory;
@@ -20,6 +30,16 @@ export interface NotificationItem {
 export interface NotificationList {
   notifications: NotificationItem[];
   unreadCount: number;
+  total: number;
+  page: number;
+  limit: number;
+  hasMore: boolean;
+}
+
+export interface NotificationQuery {
+  page?: number;
+  limit?: number;
+  filter?: NotificationFilter;
 }
 
 export type NotificationAudience = "ALL" | Role;

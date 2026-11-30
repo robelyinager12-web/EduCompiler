@@ -12,7 +12,13 @@ const db = vi.hoisted(() => ({
   },
   program: { count: vi.fn() },
   compilationRun: { count: vi.fn() },
-  lesson: { create: vi.fn(), update: vi.fn(), delete: vi.fn(), count: vi.fn() },
+  lesson: {
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+    findUnique: vi.fn(),
+    count: vi.fn(),
+  },
   exercise: {
     findMany: vi.fn(),
     findUnique: vi.fn(),
@@ -150,9 +156,10 @@ describe("admin statistics and students", () => {
     expect(db.user.update).toHaveBeenCalledWith(
       expect.objectContaining({ where: { id: "s1" }, data: { role: "TEACHER" } }),
     );
-    expect(db.notification.create).toHaveBeenCalledWith(
+    expect(db.notification.createMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ userId: "s1", category: "SYSTEM" }),
+        data: [expect.objectContaining({ userId: "s1", category: "USER" })],
+        skipDuplicates: true,
       }),
     );
   });
@@ -175,7 +182,7 @@ describe("admin lessons", () => {
     });
     expect(db.notification.createMany.mock.calls[0][0].data).toHaveLength(2);
     expect(db.notification.createMany.mock.calls[0][0].data[0]).toMatchObject({
-      category: "COURSE_UPDATE",
+      category: "LESSON",
       href: "/app/lessons/l1",
     });
   });
@@ -208,6 +215,7 @@ describe("admin lessons", () => {
 
   it("deletes a lesson", async () => {
     const headers = asRole("ADMIN");
+    db.lesson.findUnique.mockResolvedValue({ id: "l1", title: "Parsing" });
     db.lesson.delete.mockResolvedValue({});
     const res = await request(app).delete("/api/lessons/l1").set(headers);
     expect(res.status).toBe(200);

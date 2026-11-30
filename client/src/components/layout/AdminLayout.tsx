@@ -1,5 +1,6 @@
 import {
   Activity,
+  Bell,
   BellRing,
   BookOpen,
   LayoutDashboard,
@@ -7,14 +8,15 @@ import {
   Users,
 } from "lucide-react";
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Sidebar, { type SidebarLink } from "./Sidebar";
 import Topbar from "./Topbar";
 
 const links: SidebarLink[] = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/admin/students", label: "Users", icon: Users },
-  { to: "/admin/notifications", label: "Notifications", icon: BellRing },
+  { to: "/admin/inbox", label: "Notification inbox", icon: Bell },
+  { to: "/admin/notifications", label: "Send notifications", icon: BellRing },
   { to: "/admin/lessons", label: "Lessons", icon: BookOpen },
   { to: "/admin/exercises", label: "Exercises", icon: ListChecks },
   { to: "/admin/stats", label: "Statistics", icon: Activity },
@@ -22,6 +24,7 @@ const links: SidebarLink[] = [
 
 export default function AdminLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100">
@@ -32,7 +35,11 @@ export default function AdminLayout() {
         onClose={() => setMenuOpen(false)}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar title="Admin area" onMenuClick={() => setMenuOpen(true)} />
+        <Topbar
+          title="Admin area"
+          onMenuClick={() => setMenuOpen(true)}
+          hideNotificationBell={pathname === "/admin/inbox"}
+        />
         <main className="min-w-0 flex-1">
           <Outlet />
         </main>

@@ -6,6 +6,7 @@ import {
   updateLearnerRole,
 } from "../services/user.service";
 import { asyncHandler } from "../utils/asyncHandler";
+import { currentUser } from "../utils/currentUser";
 import { parsePaging } from "../utils/paging";
 import type { LearnerRoleInput } from "../validators/user.validator";
 
@@ -23,7 +24,10 @@ export const getManagedUsers = asyncHandler(async (req, res) => {
 
 export const updateLearnerRoleHandler = asyncHandler(async (req, res) => {
   const { role } = req.body as LearnerRoleInput;
-  res.json({ success: true, data: await updateLearnerRole(String(req.params.id), role) });
+  res.json({
+    success: true,
+    data: await updateLearnerRole(String(req.params.id), role, currentUser(req).id),
+  });
 });
 
 export const deleteManagedUserHandler = asyncHandler(async (req, res) => {

@@ -1,14 +1,15 @@
 import { Menu } from "lucide-react";
 import ThemeToggle from "../common/ThemeToggle";
-import NotificationCenter from "./NotificationCenter";
+import NotificationBell from "../notifications/NotificationBell";
 import ProfileMenu from "./ProfileMenu";
 
 interface Props {
   title: string;
   onMenuClick?: () => void;
+  hideNotificationBell?: boolean;
 }
 
-export default function Topbar({ title, onMenuClick }: Props) {
+export default function Topbar({ title, onMenuClick, hideNotificationBell = false }: Props) {
   return (
     <header className="flex min-h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-4 dark:border-slate-700 dark:bg-slate-800 md:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2">
@@ -24,7 +25,7 @@ export default function Topbar({ title, onMenuClick }: Props) {
         <span className="truncate text-sm font-semibold sm:text-base">{title}</span>
       </div>
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-        <NotificationCenter />
+        {!hideNotificationBell && <NotificationBell />}
         <ThemeToggle />
         <ProfileMenu />
       </div>

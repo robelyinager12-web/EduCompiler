@@ -20,6 +20,11 @@ enum NotificationCategory {
   ACTIVITY
   COURSE_UPDATE
   IMPORTANT
+  LESSON
+  EXERCISE
+  SUBMISSION
+  USER
+  SECURITY
 }
 
 enum RunStatus {
@@ -42,27 +47,34 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  programs      Program[]
-  runs          CompilationRun[]
-  submissions   ExerciseSubmission[]
-  progress      LessonProgress[]
-  notifications Notification[]
+  programs          Program[]
+  runs              CompilationRun[]
+  submissions       ExerciseSubmission[]
+  progress          LessonProgress[]
+  notifications     Notification[]       @relation("NotificationRecipient")
+  sentNotifications Notification[]       @relation("NotificationActor")
 }
 
 model Notification {
-  id        String               @id @default(cuid())
-  userId    String
-  title     String
-  message   String
-  category  NotificationCategory
-  href      String?
-  readAt    DateTime?
-  createdAt DateTime             @default(now())
+  id             String               @id @default(cuid())
+  userId         String
+  actorId        String?
+  title          String
+  message        String
+  category       NotificationCategory
+  entityType     String?
+  entityId       String?
+  href           String?
+  idempotencyKey String?
+  readAt         DateTime?
+  createdAt      DateTime             @default(now())
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user  User  @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor User? @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
 
+  @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
-  @@index([userId, readAt, createdAt])
+  @@index([userId, readAt, createdAt, id])
 }
 
 model Program {

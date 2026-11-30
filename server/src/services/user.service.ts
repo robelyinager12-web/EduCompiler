@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "../config/prisma";
 import { publishNotificationChanges } from "../realtime/notificationSocket";
 import type { Prisma, Role } from "@prisma/client";
@@ -50,7 +51,8 @@ export async function listManagedUsers({ page, limit, skip }: Paging) {
   return { items, page, limit, total };
 }
 
-export async function updateLearnerRole(id: string, role: LearnerRole) {
+export async function updateLearnerRole(id: string, role: LearnerRole, actorId?: string) {
+  const eventId = randomUUID();
   const { user, changed } = await prisma.$transaction(async (tx) => {
     const existing = await tx.user.findUnique({ where: { id }, select: { id: true, role: true } });
     if (!existing) throw new ApiError(404, "User not found.");
@@ -68,11 +70,15 @@ export async function updateLearnerRole(id: string, role: LearnerRole) {
     await createNotificationInTransaction(tx, id, {
       title: "Your account role changed",
       message: `Your account now has ${role === "TEACHER" ? "teacher" : "student"} access.`,
-      category: "SYSTEM",
+      category: "USER",
+      actorId,
+      entityType: "USER",
+      entityId: id,
+      idempotencyKey: `role-updated:${id}:${eventId}`,
     });
     return { user: updated, changed: true };
   });
-  if (changed) publishNotificationChanges([id]);
+  if (changed) publishNotificationChanges([id], "new");
   return user;
 }
 

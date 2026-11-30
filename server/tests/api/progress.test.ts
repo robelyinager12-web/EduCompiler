@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -96,16 +97,35 @@ describe("progress", () => {
     const res = await request(app).post("/api/progress/lessons/l1").set(headers);
 
     expect(res.status).toBe(200);
-    expect(db.notification.createMany).toHaveBeenCalledWith({
-      data: [
-        expect.objectContaining({
-          userId: "admin1",
-          title: "Learner completed a lesson",
-          message: 'A learner completed "Variables".',
-          category: "ACTIVITY",
-        }),
-      ],
-    });
+    expect(db.notification.createMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: [
+          expect.objectContaining({
+            userId: "admin1",
+            title: "Learner completed a lesson",
+            message: 'A learner completed "Variables".',
+            category: "LESSON",
+            idempotencyKey: "lesson-completed:u1:l1",
+          }),
+        ],
+        skipDuplicates: true,
+      }),
+    );
+  });
+
+  it("does not create another completion notification for an already completed lesson", async () => {
+    db.lesson.findUnique.mockResolvedValue({ id: "l1", title: "Variables" });
+    db.lessonProgress.create.mockRejectedValue(
+      new Prisma.PrismaClientKnownRequestError("duplicate", {
+        code: "P2002",
+        clientVersion: "test",
+      }),
+    );
+
+    const response = await request(app).post("/api/progress/lessons/l1").set(asUser());
+
+    expect(response.status).toBe(200);
+    expect(db.notification.createMany).not.toHaveBeenCalled();
   });
 
   it("removes only the caller's completion", async () => {
