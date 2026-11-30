@@ -1,25 +1,45 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
+import { AuthContext, type AuthContextValue } from "../../context/auth-context";
 import PublicLayout from "./PublicLayout";
-
-vi.mock("../../hooks/useAuth", () => ({
-  useAuth: () => ({ user: null, status: "anonymous" }),
-}));
 
 vi.mock("../common/ThemeToggle", () => ({
   default: () => <button type="button">Theme</button>,
 }));
 
-function renderPublicLayout() {
+function renderPublicLayout(status: AuthContextValue["status"] = "anonymous") {
+  const authValue: AuthContextValue = {
+    user:
+      status === "authenticated"
+        ? { id: "u1", name: "Admin", email: "admin@example.com", role: "ADMIN" }
+        : null,
+    status,
+    login: vi.fn(),
+    register: vi.fn(),
+    logout: vi.fn(),
+  };
   return render(
     <MemoryRouter>
-      <PublicLayout />
+      <AuthContext.Provider value={authValue}>
+        <PublicLayout />
+      </AuthContext.Provider>
     </MemoryRouter>,
   );
 }
 
 describe("PublicLayout mobile navigation", () => {
+  it("shows login and registration actions instead of Open app when authenticated", () => {
+    renderPublicLayout("authenticated");
+
+    expect(screen.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", { name: "Register" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
+    expect(screen.queryByRole("link", { name: "Open app" })).not.toBeInTheDocument();
+  });
+
   it("opens the menu, exposes all public links, and closes after navigation", () => {
     renderPublicLayout();
 

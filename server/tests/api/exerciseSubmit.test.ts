@@ -2,10 +2,10 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
-  user: { findUnique: vi.fn() },
+  user: { findUnique: vi.fn(), findMany: vi.fn() },
   exercise: { findUnique: vi.fn(), create: vi.fn() },
   exerciseSubmission: { create: vi.fn() },
-  notification: { create: vi.fn() },
+  notification: { create: vi.fn(), createMany: vi.fn() },
   $transaction: vi.fn(),
 }));
 vi.mock("../../src/config/prisma", () => ({ prisma: db }));
@@ -19,12 +19,19 @@ function asRole(role: "STUDENT" | "ADMIN") {
   db.user.findUnique.mockResolvedValue({ id: "u1", name: "Abel", email: "a@b.com", role });
 }
 
-const exercise = { id: "e1", starterCode: 'int a = "x";', expectedConcept: "compiles" };
+const exercise = {
+  id: "e1",
+  title: "Integer assignment",
+  starterCode: 'int a = "x";',
+  expectedConcept: "compiles",
+};
 
 beforeEach(() => {
   vi.resetAllMocks();
   db.exerciseSubmission.create.mockResolvedValue({ id: "s1" });
   db.notification.create.mockResolvedValue({});
+  db.user.findMany.mockResolvedValue([]);
+  db.notification.createMany.mockResolvedValue({ count: 0 });
   db.$transaction.mockImplementation((callback) => callback(db));
 });
 
@@ -46,6 +53,30 @@ describe("exercise submission checking", () => {
         data: expect.objectContaining({ userId: "u1", category: "ACTIVITY" }),
       }),
     );
+  });
+
+  it("notifies administrators when a learner successfully completes an exercise", async () => {
+    asRole("STUDENT");
+    db.exercise.findUnique.mockResolvedValue(exercise);
+    db.user.findMany.mockResolvedValue([{ id: "admin1" }]);
+    db.notification.createMany.mockResolvedValue({ count: 1 });
+
+    const res = await request(app)
+      .post("/api/exercises/e1/submit")
+      .set(header)
+      .send({ sourceCode: "int a = 1;" });
+
+    expect(res.status).toBe(201);
+    expect(db.notification.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          userId: "admin1",
+          title: "Learner completed an exercise",
+          message: 'A learner completed "Integer assignment".',
+          category: "ACTIVITY",
+        }),
+      ],
+    });
   });
 
   it("records a failure with feedback for a wrong solution", async () => {

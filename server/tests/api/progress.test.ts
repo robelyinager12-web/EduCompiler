@@ -2,13 +2,15 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
-  user: { findUnique: vi.fn() },
+  user: { findUnique: vi.fn(), findMany: vi.fn() },
   program: { count: vi.fn() },
   compilationRun: { count: vi.fn() },
   lesson: { count: vi.fn(), findUnique: vi.fn() },
-  lessonProgress: { findMany: vi.fn(), upsert: vi.fn(), deleteMany: vi.fn() },
+  lessonProgress: { findMany: vi.fn(), create: vi.fn(), deleteMany: vi.fn() },
   exercise: { count: vi.fn() },
   exerciseSubmission: { findMany: vi.fn() },
+  notification: { createMany: vi.fn() },
+  $transaction: vi.fn(),
 }));
 vi.mock("../../src/config/prisma", () => ({ prisma: db }));
 
@@ -27,6 +29,9 @@ function asUser() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  db.user.findMany.mockResolvedValue([]);
+  db.notification.createMany.mockResolvedValue({ count: 0 });
+  db.$transaction.mockImplementation((callback) => callback(db));
 });
 
 describe("progress", () => {
@@ -64,11 +69,12 @@ describe("progress", () => {
   it("marks a lesson complete for the caller", async () => {
     const headers = asUser();
     db.lesson.findUnique.mockResolvedValue({ id: "l1" });
-    db.lessonProgress.upsert.mockResolvedValue({});
+    db.lessonProgress.create.mockResolvedValue({});
     const res = await request(app).post("/api/progress/lessons/l1").set(headers);
     expect(res.status).toBe(200);
-    expect(db.lessonProgress.upsert.mock.calls[0][0].where).toEqual({
-      userId_lessonId: { userId: "u1", lessonId: "l1" },
+    expect(db.lessonProgress.create.mock.calls[0][0].data).toEqual({
+      userId: "u1",
+      lessonId: "l1",
     });
   });
 
@@ -77,7 +83,29 @@ describe("progress", () => {
     db.lesson.findUnique.mockResolvedValue(null);
     const res = await request(app).post("/api/progress/lessons/nope").set(headers);
     expect(res.status).toBe(404);
-    expect(db.lessonProgress.upsert).not.toHaveBeenCalled();
+    expect(db.lessonProgress.create).not.toHaveBeenCalled();
+  });
+
+  it("notifies administrators once when a learner completes a lesson", async () => {
+    const headers = asUser();
+    db.lesson.findUnique.mockResolvedValue({ id: "l1", title: "Variables" });
+    db.lessonProgress.create.mockResolvedValue({});
+    db.user.findMany.mockResolvedValue([{ id: "admin1" }]);
+    db.notification.createMany.mockResolvedValue({ count: 1 });
+
+    const res = await request(app).post("/api/progress/lessons/l1").set(headers);
+
+    expect(res.status).toBe(200);
+    expect(db.notification.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          userId: "admin1",
+          title: "Learner completed a lesson",
+          message: 'A learner completed "Variables".',
+          category: "ACTIVITY",
+        }),
+      ],
+    });
   });
 
   it("removes only the caller's completion", async () => {

@@ -1,23 +1,36 @@
 import { prisma } from "../config/prisma";
+import { publishNotificationChanges } from "../realtime/notificationSocket";
 import { ApiError } from "../utils/ApiError";
 import { signToken } from "../utils/jwt";
 import { burnPasswordCheck, hashPassword, verifyPassword } from "../utils/password";
 import { isPrismaCode } from "../utils/prismaErrors";
 import type { LoginInput, RegisterInput } from "../validators/auth.validator";
+import { createRoleNotificationsInTransaction } from "./notification.service";
 
 const publicUser = { id: true, name: true, email: true, role: true, createdAt: true } as const;
 
 export async function register(input: RegisterInput) {
   try {
-    const user = await prisma.user.create({
-      data: {
-        name: input.name,
-        email: input.email,
-        passwordHash: await hashPassword(input.password),
-        role: "STUDENT", // always. Admins are created by the seed script only.
-      },
-      select: publicUser,
+    const passwordHash = await hashPassword(input.password);
+    const { user, adminIds } = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          name: input.name,
+          email: input.email,
+          passwordHash,
+          role: "STUDENT", // always. Admins are created by the seed script only.
+        },
+        select: publicUser,
+      });
+      const adminIds = await createRoleNotificationsInTransaction(tx, ["ADMIN"], {
+        title: "New learner registered",
+        message: `${user.name} created a student account.`,
+        category: "ACTIVITY",
+        href: "/admin/students",
+      });
+      return { user, adminIds };
     });
+    publishNotificationChanges(adminIds);
     return { user, token: signToken(user.id) };
   } catch (error) {
     if (isPrismaCode(error, "P2002")) {

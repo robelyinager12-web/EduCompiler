@@ -42,8 +42,9 @@ The admin broadcast body is `{ "title", "message", "category", "audience", "href
 The Socket.IO endpoint runs on the API origin. Connect with `auth: { token }` and listen for
 `notifications:changed`; the event contains no notification data, so clients reload their own
 authorized list through `GET /notifications`. Invalid or expired tokens cannot join user rooms.
-Course lesson changes notify students and teachers, successful exercise submissions notify the
-submitting user, and administrators can send announcements to selected roles.
+Course lesson changes notify students and teachers. New registrations and successful lesson or
+exercise completions notify administrators; a successful exercise submission also notifies the
+submitting user. The notification bell shows each user's unread count.
 
 Teachers are assigned by an administrator; public registration always creates a student.
 `GET /admin/users`, `PATCH /admin/users/:id/role` (`{ "role": "STUDENT" | "TEACHER" }`), and

@@ -1,7 +1,6 @@
 import { GraduationCap, LogIn, Menu, UserRoundPlus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
 import ThemeToggle from "../common/ThemeToggle";
 
 const navLinks: { to: string; label: string; end?: boolean }[] = [
@@ -16,7 +15,6 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? "font-semibold text-indigo-300" : "text-slate-300 hover:text-white";
 
 export default function PublicLayout() {
-  const { user, status } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -62,30 +60,18 @@ export default function PublicLayout() {
 
             <div className="flex items-center gap-2 sm:gap-3">
               <div className="hidden items-center gap-3 lg:flex">
-                {status === "authenticated" && user && (
-                  <Link
-                    to={user.role === "ADMIN" ? "/admin" : "/app"}
-                    className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
-                  >
-                    Open app
-                  </Link>
-                )}
-                {status === "anonymous" && (
-                  <>
-                    <NavLink
-                      to="/login"
-                      className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(79,70,229,0.28)] hover:from-indigo-700 hover:to-violet-700"
-                    >
-                      <LogIn aria-hidden="true" className="h-4 w-4" /> Log in
-                    </NavLink>
-                    <NavLink
-                      to="/register"
-                      className="inline-flex items-center gap-2 rounded-lg border border-indigo-400/50 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
-                    >
-                      <UserRoundPlus aria-hidden="true" className="h-4 w-4" /> Register
-                    </NavLink>
-                  </>
-                )}
+                <NavLink
+                  to="/login"
+                  className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-xs font-semibold text-white shadow-[0_6px_16px_rgba(79,70,229,0.28)] hover:from-indigo-700 hover:to-violet-700"
+                >
+                  <LogIn aria-hidden="true" className="h-4 w-4" /> Log in
+                </NavLink>
+                <NavLink
+                  to="/register"
+                  className="inline-flex items-center gap-2 rounded-lg border border-indigo-400/50 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10"
+                >
+                  <UserRoundPlus aria-hidden="true" className="h-4 w-4" /> Register
+                </NavLink>
               </div>
               <ThemeToggle />
               <button
@@ -131,33 +117,22 @@ export default function PublicLayout() {
                   </NavLink>
                 ))}
               </div>
-              {status === "authenticated" && user && (
-                <Link
-                  to={user.role === "ADMIN" ? "/admin" : "/app"}
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <NavLink
+                  to="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="mt-2 flex rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2.5 text-sm font-semibold text-white hover:from-indigo-700 hover:to-violet-700"
                 >
-                  Open app
-                </Link>
-              )}
-              {status === "anonymous" && (
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <NavLink
-                    to="/login"
-                    onClick={() => setMenuOpen(false)}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-2.5 text-sm font-semibold text-white hover:from-indigo-700 hover:to-violet-700"
-                  >
-                    <LogIn aria-hidden="true" className="h-4 w-4" /> Log in
-                  </NavLink>
-                  <NavLink
-                    to="/register"
-                    onClick={() => setMenuOpen(false)}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-indigo-400/50 px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
-                  >
-                    <UserRoundPlus aria-hidden="true" className="h-4 w-4" /> Register
-                  </NavLink>
-                </div>
-              )}
+                  <LogIn aria-hidden="true" className="h-4 w-4" /> Log in
+                </NavLink>
+                <NavLink
+                  to="/register"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-indigo-400/50 px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10"
+                >
+                  <UserRoundPlus aria-hidden="true" className="h-4 w-4" /> Register
+                </NavLink>
+              </div>
             </div>
           </nav>
         </div>

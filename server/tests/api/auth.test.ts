@@ -4,7 +4,9 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const db = vi.hoisted(() => ({
-  user: { findUnique: vi.fn(), create: vi.fn() },
+  user: { findUnique: vi.fn(), findMany: vi.fn(), create: vi.fn() },
+  notification: { createMany: vi.fn() },
+  $transaction: vi.fn(),
 }));
 vi.mock("../../src/config/prisma", () => ({ prisma: db }));
 
@@ -16,6 +18,9 @@ const student = { id: "u1", name: "Abel", email: "abel@example.com", role: "STUD
 
 beforeEach(() => {
   vi.resetAllMocks();
+  db.user.findMany.mockResolvedValue([{ id: "admin1" }]);
+  db.notification.createMany.mockResolvedValue({ count: 1 });
+  db.$transaction.mockImplementation((callback) => callback(db));
 });
 
 describe("POST /api/auth/register", () => {
@@ -36,6 +41,15 @@ describe("POST /api/auth/register", () => {
     expect(data.email).toBe("abel@example.com");
     expect(data.passwordHash).not.toBe("password123");
     expect(data.passwordHash.startsWith("$2")).toBe(true);
+    expect(db.notification.createMany).toHaveBeenCalledWith({
+      data: [
+        expect.objectContaining({
+          userId: "admin1",
+          title: "New learner registered",
+          category: "ACTIVITY",
+        }),
+      ],
+    });
   });
 
   it("rejects a short password", async () => {

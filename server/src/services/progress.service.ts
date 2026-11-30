@@ -1,6 +1,9 @@
 import { prisma } from "../config/prisma";
+import { publishNotificationChanges } from "../realtime/notificationSocket";
 import { ApiError } from "../utils/ApiError";
 import { retryDatabaseOperation } from "../utils/databaseRetry";
+import { isPrismaCode } from "../utils/prismaErrors";
+import { createRoleNotificationsInTransaction } from "./notification.service";
 
 export async function getProgress(userId: string) {
   const [programs, compilations, completed, totalLessons, passed, totalExercises] =
@@ -31,14 +34,28 @@ export async function getProgress(userId: string) {
 
 // Safe to call twice: the unique (userId, lessonId) pair makes it idempotent.
 export async function completeLesson(userId: string, lessonId: string) {
-  const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, select: { id: true } });
-  if (!lesson) throw new ApiError(404, "Lesson not found.");
+  let adminIds: string[];
+  try {
+    adminIds = await prisma.$transaction(async (tx) => {
+      const lesson = await tx.lesson.findUnique({
+        where: { id: lessonId },
+        select: { id: true, title: true },
+      });
+      if (!lesson) throw new ApiError(404, "Lesson not found.");
 
-  await prisma.lessonProgress.upsert({
-    where: { userId_lessonId: { userId, lessonId } },
-    update: {},
-    create: { userId, lessonId },
-  });
+      await tx.lessonProgress.create({ data: { userId, lessonId } });
+      return createRoleNotificationsInTransaction(tx, ["ADMIN"], {
+        title: "Learner completed a lesson",
+        message: `A learner completed "${lesson.title}".`,
+        category: "ACTIVITY",
+        href: "/admin",
+      });
+    });
+  } catch (error) {
+    if (!isPrismaCode(error, "P2002")) throw error;
+    adminIds = [];
+  }
+  publishNotificationChanges(adminIds);
   return { lessonId, completed: true };
 }
 

@@ -6,7 +6,10 @@ import { isPrismaCode } from "../utils/prismaErrors";
 import type { ExerciseInput } from "../validators/exercise.validator";
 import { runCompiler } from "./compiler.service";
 import { checkSubmission } from "./exerciseChecker";
-import { createNotificationInTransaction } from "./notification.service";
+import {
+  createNotificationInTransaction,
+  createRoleNotificationsInTransaction,
+} from "./notification.service";
 
 // "expectedConcept" is the answer key. Student-facing queries never select it.
 const publicFields = {
@@ -68,6 +71,7 @@ export async function submitExercise(userId: string, exerciseId: string, sourceC
       select: { id: true, exerciseId: true, result: true, submittedAt: true },
     });
     const notify = check?.passed === true;
+    let adminIds: string[] = [];
     if (notify) {
       await createNotificationInTransaction(tx, userId, {
         title: "Exercise completed",
@@ -75,10 +79,16 @@ export async function submitExercise(userId: string, exerciseId: string, sourceC
         category: "ACTIVITY",
         href: `/app/exercises/${exerciseId}`,
       });
+      adminIds = await createRoleNotificationsInTransaction(tx, ["ADMIN"], {
+        title: "Learner completed an exercise",
+        message: `A learner completed "${exercise.title}".`,
+        category: "ACTIVITY",
+        href: "/admin",
+      });
     }
-    return { submission, notify };
+    return { submission, notify, adminIds };
   });
-  if (saved.notify) publishNotificationChanges([userId]);
+  if (saved.notify) publishNotificationChanges([userId, ...saved.adminIds]);
   return saved.submission;
 }
 
