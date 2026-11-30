@@ -1,20 +1,23 @@
 import { prisma } from "../config/prisma";
 import { ApiError } from "../utils/ApiError";
+import { retryDatabaseOperation } from "../utils/databaseRetry";
 
 export async function getProgress(userId: string) {
   const [programs, compilations, completed, totalLessons, passed, totalExercises] =
-    await Promise.all([
-      prisma.program.count({ where: { userId } }),
-      prisma.compilationRun.count({ where: { userId } }),
-      prisma.lessonProgress.findMany({ where: { userId }, select: { lessonId: true } }),
-      prisma.lesson.count(),
-      prisma.exerciseSubmission.findMany({
-        where: { userId, result: { path: ["passed"], equals: true } },
-        select: { exerciseId: true },
-        distinct: ["exerciseId"],
-      }),
-      prisma.exercise.count(),
-    ]);
+    await retryDatabaseOperation(() =>
+      Promise.all([
+        prisma.program.count({ where: { userId } }),
+        prisma.compilationRun.count({ where: { userId } }),
+        prisma.lessonProgress.findMany({ where: { userId }, select: { lessonId: true } }),
+        prisma.lesson.count(),
+        prisma.exerciseSubmission.findMany({
+          where: { userId, result: { path: ["passed"], equals: true } },
+          select: { exerciseId: true },
+          distinct: ["exerciseId"],
+        }),
+        prisma.exercise.count(),
+      ]),
+    );
 
   return {
     programs,

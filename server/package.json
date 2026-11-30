@@ -7,8 +7,10 @@
     "test": "tests"
   },
   "scripts": {
+    "predev": "prisma generate",
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
+    "prestart": "prisma generate",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

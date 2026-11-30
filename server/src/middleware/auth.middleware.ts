@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { prisma } from "../config/prisma";
 import { ApiError } from "../utils/ApiError";
+import { retryDatabaseOperation } from "../utils/databaseRetry";
 import { verifyToken } from "../utils/jwt";
 
 function bearerToken(req: Request): string | null {
@@ -19,10 +20,12 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     const payload = verifyToken(token);
     if (!payload) throw new ApiError(401, "Invalid or expired token.");
 
-    const user = await prisma.user.findUnique({
-      where: { id: payload.userId },
-      select: { id: true, name: true, email: true, role: true },
-    });
+    const user = await retryDatabaseOperation(() =>
+      prisma.user.findUnique({
+        where: { id: payload.userId },
+        select: { id: true, name: true, email: true, role: true },
+      }),
+    );
     if (!user) throw new ApiError(401, "This account no longer exists.");
 
     req.user = user;

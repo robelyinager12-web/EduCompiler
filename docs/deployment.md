@@ -34,3 +34,7 @@ demonstration.
 
 After changing the schema locally: `npx prisma migrate dev --name describe-change`, commit the
 new folder in `prisma/migrations`, push, and Render applies it on the next start.
+
+`npm run dev` and `npm start` regenerate Prisma Client before starting the server. After deploying
+schema changes, verify the Render build completes and redeploy the client if the API was already
+deployed with an older Prisma Client.
